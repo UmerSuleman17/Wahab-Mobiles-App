@@ -1,5 +1,18 @@
 # Development state
 
+## iOS deployment preparation
+
+Added CocoaPods configuration, raised the iOS deployment target to 13, and
+added a Codemagic TestFlight workflow and setup guide in
+`docs/IOS_TESTFLIGHT.md`. Receipt PDF sharing now supplies a popover origin
+for iPad. Flutter remains pinned to 3.24.5. A signed iOS build and device
+acceptance require Codemagic macOS and Apple signing credentials.
+Windows dependency resolution succeeded with the existing lockfile. The full
+Flutter suite passed 389/389 after the iOS adapter changes. Analysis reports
+20 existing info-level findings and no warnings or errors. The iOS backup
+picker accepts custom backup extensions through the document picker and
+validates the filename before restore. No signed IPA has been built.
+
 ## Daily cash audit checkpoint
 
 Signed daily cash categories now reconcile with ledger movements. Daily Cash shows opening plus incoming and outgoing totals. The dashboard shows opening cash, cash received and paid, and saved physical counts and differences. The full Flutter suite passed 389/389 and the web build passed in 271.9s. Targeted cash analysis passed. See DAILY_CASH_AUDIT.md for remaining work.

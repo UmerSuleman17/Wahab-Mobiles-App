@@ -1,0 +1,49 @@
+workflows:
+  ios-testflight:
+    name: WM_APP iOS TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    integrations:
+      app_store_connect: codemagic
+    environment:
+      flutter: "3.24.5"
+      xcode: "26.0"
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.wmapp.wmApp
+    scripts:
+      - name: Verify toolchain and install dependencies
+        script: |
+          set -euo pipefail
+          flutter --version
+          xcodebuild -version
+          flutter pub get --enforce-lockfile
+          cd ios
+          pod install
+      - name: Analyze
+        script: |
+          set -euo pipefail
+          flutter analyze --no-pub --no-fatal-infos
+      - name: Run complete test suite
+        script: |
+          set -euo pipefail
+          flutter test --no-pub
+      - name: Apply signing profiles
+        script: |
+          set -euo pipefail
+          xcode-project use-profiles
+      - name: Build signed release IPA
+        script: |
+          set -euo pipefail
+          flutter build ipa --release --no-pub \
+            --build-number="$CM_BUILD_NUMBER" \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false

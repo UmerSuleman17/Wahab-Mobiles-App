@@ -1,5 +1,12 @@
 # Next implementation task
 
+## iOS TestFlight verification
+
+Follow `docs/IOS_TESTFLIGHT.md` to register the bundle ID and configure the
+Codemagic Apple integration. Run the iOS TestFlight workflow and inspect its
+macOS build and signing logs. Verify camera, persistence, backups and PDF
+sharing on an iPhone after Apple processes the build.
+
 ## Daily cash management
 
 See DAILY_CASH_AUDIT.md for the feature audit and priority order. Signed cash totals and dashboard metrics are implemented and verified with 389 passing tests and a successful web build. Next address closing corrections and closed-day protection, including the treatment of physical cash differences in subsequent opening balances.

@@ -1,3 +1,5 @@
+import 'dart:ui' show Rect;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pdf/pdf.dart';
@@ -11,7 +13,8 @@ enum ReceiptPdfActionResult { completed, cancelled }
 abstract interface class ReceiptPdfActions {
   Future<ReceiptPdfActionResult> printReceipt(ReceiptData data);
 
-  Future<ReceiptPdfActionResult> shareReceipt(ReceiptData data);
+  Future<ReceiptPdfActionResult> shareReceipt(ReceiptData data,
+      {Rect? sharePositionOrigin});
 }
 
 class ReceiptPdfShareUnavailableException implements Exception {
@@ -39,7 +42,8 @@ class PlatformReceiptPdfActions implements ReceiptPdfActions {
   }
 
   @override
-  Future<ReceiptPdfActionResult> shareReceipt(ReceiptData data) async {
+  Future<ReceiptPdfActionResult> shareReceipt(ReceiptData data,
+      {Rect? sharePositionOrigin}) async {
     final bytes = await pdfBuilder.build(data);
     try {
       final result = await Share.shareXFiles(
@@ -51,6 +55,7 @@ class PlatformReceiptPdfActions implements ReceiptPdfActions {
           ),
         ],
         subject: pdfBuilder.documentTitleFor(data),
+        sharePositionOrigin: sharePositionOrigin,
       );
       return result.status == ShareResultStatus.dismissed
           ? ReceiptPdfActionResult.cancelled

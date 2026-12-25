@@ -27,10 +27,13 @@ class ReceiptDetailScreen extends ConsumerWidget {
               onPressed: () => _printReceipt(context, ref, loadedReceipt),
               icon: const Icon(Icons.print_outlined),
             ),
-            IconButton(
-              tooltip: 'Share PDF',
-              onPressed: () => _shareReceipt(context, ref, loadedReceipt),
-              icon: const Icon(Icons.share_outlined),
+            Builder(
+              builder: (buttonContext) => IconButton(
+                tooltip: 'Share PDF',
+                onPressed: () =>
+                    _shareReceipt(buttonContext, ref, loadedReceipt),
+                icon: const Icon(Icons.share_outlined),
+              ),
             ),
           ],
         ],
@@ -80,7 +83,14 @@ Future<void> _shareReceipt(
   ReceiptData data,
 ) async {
   try {
-    await ref.read(receiptPdfActionsProvider).shareReceipt(data);
+    final box = context.findRenderObject();
+    final origin = box is RenderBox && box.hasSize
+        ? box.localToGlobal(Offset.zero) & box.size
+        : null;
+    await ref.read(receiptPdfActionsProvider).shareReceipt(
+          data,
+          sharePositionOrigin: origin,
+        );
   } on ReceiptPdfShareUnavailableException {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(

@@ -209,6 +209,8 @@ void main() {
     await tester.tap(find.byTooltip('Share PDF'));
     await tester.pumpAndSettle();
     expect(actions.shared, same(receiptData));
+    expect(actions.sharePositionOrigin, isNotNull);
+    expect(actions.sharePositionOrigin!.isEmpty, isFalse);
     expect(find.textContaining('Could not'), findsNothing);
     expect(find.textContaining('Shared'), findsNothing);
 
@@ -281,6 +283,7 @@ class _RecordingReceiptPdfActions implements ReceiptPdfActions {
   Object? shareError;
   ReceiptData? printed;
   ReceiptData? shared;
+  Rect? sharePositionOrigin;
 
   @override
   Future<ReceiptPdfActionResult> printReceipt(ReceiptData data) async {
@@ -290,8 +293,10 @@ class _RecordingReceiptPdfActions implements ReceiptPdfActions {
   }
 
   @override
-  Future<ReceiptPdfActionResult> shareReceipt(ReceiptData data) async {
+  Future<ReceiptPdfActionResult> shareReceipt(ReceiptData data,
+      {Rect? sharePositionOrigin}) async {
     shared = data;
+    this.sharePositionOrigin = sharePositionOrigin;
     if (shareError case final error?) throw error;
     return shareResult;
   }

@@ -22,6 +22,13 @@ class InvalidCredentialsException extends AuthException {
       : super('Invalid PIN or password', code: 'INVALID_CREDENTIALS');
 }
 
+class LoginLockedException extends AuthException {
+  const LoginLockedException({required this.retryAfterSeconds})
+      : super('Too many invalid PIN attempts', code: 'LOGIN_LOCKED');
+
+  final int retryAfterSeconds;
+}
+
 class SessionExpiredException extends AuthException {
   const SessionExpiredException()
       : super('Session has expired', code: 'SESSION_EXPIRED');

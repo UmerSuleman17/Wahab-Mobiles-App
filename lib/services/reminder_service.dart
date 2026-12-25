@@ -37,25 +37,18 @@ class ReminderService {
         );
   }
 
-  Future<void> processPendingReminders() async {
+  /// Returns due reminders for a caller to present for user-driven delivery.
+  ///
+  /// A reminder must not be marked as sent here: opening a WhatsApp composer
+  /// does not prove that the user actually sent the message.
+  Future<List<Reminder>> getDueReminders() async {
     final now = DateTime.now();
-    final pending = await (_db.select(_db.reminders)
+    return (_db.select(_db.reminders)
           ..where((t) =>
               t.status.equals(ReminderStatus.scheduled.index) &
-              t.scheduledAt.isSmallerOrEqualValue(now)))
+              t.scheduledAt.isSmallerOrEqualValue(now))
+          ..orderBy([(t) => OrderingTerm.asc(t.scheduledAt)]))
         .get();
-
-    for (final reminder in pending) {
-      // In practice, could open WhatsApp or send notification
-      // Mark as sent
-      await (_db.update(_db.reminders)..where((t) => t.id.equals(reminder.id)))
-          .write(
-        RemindersCompanion(
-          status: Value(ReminderStatus.sent.index),
-          sentAt: Value(now),
-        ),
-      );
-    }
   }
 
   Future<void> cancelReminder(String reminderId) async {

@@ -16,6 +16,8 @@ import 'package:wm_app/core/providers/portable_backup_service.dart';
 import 'package:wm_app/features/settings/presentation/backup_restore_screen.dart';
 import 'package:wm_app/services/portable_backup_service.dart';
 
+const _backupPassphrase = 'correct horse battery staple';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   if (Platform.isWindows) {
@@ -37,9 +39,16 @@ void main() {
           AppSettingsCompanion.insert(key: 'active', value: 'preserved'),
         );
     delegate = PortableBackupService(database);
+    final backupBytes = await delegate.exportBackup(
+      passphrase: _backupPassphrase,
+    );
     backupStore = _FakePortableBackupStore(
       delegate,
-      await delegate.exportBackup(),
+      backupBytes,
+      await delegate.inspectBackup(
+        backupBytes,
+        passphrase: _backupPassphrase,
+      ),
     );
     fileAdapter = _FakeBackupFileAdapter();
   });
@@ -64,11 +73,22 @@ void main() {
 
     await tester.tap(find.text('Create New Backup'));
     await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('backup-passphrase')),
+      _backupPassphrase,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('backup-passphrase-confirm')),
+      _backupPassphrase,
+    );
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
 
     expect(fileAdapter.savedBytes, isNotNull);
     final envelope = jsonDecode(utf8.decode(fileAdapter.savedBytes!))
         as Map<String, dynamic>;
     expect(envelope['format'], 'wm_app_backup');
+    expect(envelope['formatVersion'], 2);
     expect(fileAdapter.suggestedName, endsWith('.wmbak'));
   });
 
@@ -83,7 +103,10 @@ void main() {
     await tester.tap(find.text('Restore from Backup'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('could not be read'), findsOneWidget);
+    expect(
+      find.text('Backup could not be decrypted or is damaged.'),
+      findsOneWidget,
+    );
     expect(backupStore.restoreCalls, 0);
   });
 
@@ -96,6 +119,12 @@ void main() {
     await pumpScreen(tester);
 
     await tester.tap(find.text('Restore from Backup'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('backup-passphrase')),
+      _backupPassphrase,
+    );
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(find.textContaining('1 record'), findsOneWidget);
 
@@ -114,6 +143,12 @@ void main() {
 
     await tester.tap(find.text('Restore from Backup'));
     await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('backup-passphrase')),
+      _backupPassphrase,
+    );
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('1 record'), findsOneWidget);
     await tester.tap(find.text('Replace data'));
     await tester.pumpAndSettle();
@@ -124,18 +159,31 @@ void main() {
 }
 
 class _FakePortableBackupStore implements PortableBackupStore {
-  _FakePortableBackupStore(this._delegate, this.backupBytes);
+  _FakePortableBackupStore(this._delegate, this.backupBytes, this._summary);
 
   final PortableBackupService _delegate;
   final Uint8List backupBytes;
+  final PortableBackupSummary _summary;
   int restoreCalls = 0;
 
   @override
-  Future<Uint8List> exportBackup() async => backupBytes;
+  Future<Uint8List> exportBackup({required String passphrase}) async =>
+      backupBytes;
 
   @override
-  PortableBackupSummary inspectBackup(Uint8List bytes) =>
-      _delegate.inspectBackup(bytes);
+  Future<PortableBackupSummary> inspectBackup(
+    Uint8List bytes, {
+    String? passphrase,
+  }) async {
+    if (!identical(bytes, backupBytes)) {
+      return _delegate.inspectBackup(bytes, passphrase: passphrase);
+    }
+    if (passphrase == null) throw const BackupPassphraseRequiredException();
+    if (passphrase != _backupPassphrase) {
+      throw const FormatException('Invalid backup passphrase.');
+    }
+    return _summary;
+  }
 
   @override
   Future<void> restoreBackup(PortableBackupSummary backup) async {

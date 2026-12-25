@@ -11,13 +11,13 @@ class SupplierRepository {
 
   final AppDatabase _db;
 
-  Stream<List<Supplier>> watchAll() => (_db.select(_db.suppliers)
-        ..orderBy([(t) => OrderingTerm.asc(t.name)]))
-      .watch();
+  Stream<List<Supplier>> watchAll() =>
+      (_db.select(_db.suppliers)..orderBy([(t) => OrderingTerm.asc(t.name)]))
+          .watch();
 
-  Future<List<Supplier>> getAll() => (_db.select(_db.suppliers)
-        ..orderBy([(t) => OrderingTerm.asc(t.name)]))
-      .get();
+  Future<List<Supplier>> getAll() =>
+      (_db.select(_db.suppliers)..orderBy([(t) => OrderingTerm.asc(t.name)]))
+          .get();
 
   Future<Supplier?> findById(String id) =>
       (_db.select(_db.suppliers)..where((t) => t.id.equals(id)))
@@ -71,25 +71,28 @@ class SupplierRepository {
 
   /// Deletes a supplier that has no purchase or payment history.
   Future<void> delete(String id) async {
-    await _db.transaction(() async {
-      final hasPurchases = await (_db.select(_db.purchases)
-            ..where((t) => t.supplierId.equals(id))
-            ..limit(1))
-          .getSingleOrNull();
-      final hasPayments = await (_db.select(_db.supplierPayments)
-            ..where((t) => t.supplierId.equals(id))
-            ..limit(1))
-          .getSingleOrNull();
-      if (hasPurchases != null || hasPayments != null) {
-        throw const ValidationException(
-          'This supplier has purchase or payment history and cannot be '
-          'deleted. You can keep them for your records.',
-        );
-      }
-      await (_db.update(_db.products)..where((t) => t.supplierId.equals(id)))
-          .write(const ProductsCompanion(supplierId: Value(null)));
-      await (_db.delete(_db.suppliers)..where((t) => t.id.equals(id))).go();
-    });
+    await _db.transaction(() => deleteInTransaction(id));
+  }
+
+  /// Deletes a supplier inside a transaction owned by the calling service.
+  Future<void> deleteInTransaction(String id) async {
+    final hasPurchases = await (_db.select(_db.purchases)
+          ..where((t) => t.supplierId.equals(id))
+          ..limit(1))
+        .getSingleOrNull();
+    final hasPayments = await (_db.select(_db.supplierPayments)
+          ..where((t) => t.supplierId.equals(id))
+          ..limit(1))
+        .getSingleOrNull();
+    if (hasPurchases != null || hasPayments != null) {
+      throw const ValidationException(
+        'This supplier has purchase or payment history and cannot be '
+        'deleted. You can keep them for your records.',
+      );
+    }
+    await (_db.update(_db.products)..where((t) => t.supplierId.equals(id)))
+        .write(const ProductsCompanion(supplierId: Value(null)));
+    await (_db.delete(_db.suppliers)..where((t) => t.id.equals(id))).go();
   }
 
   /// All suppliers with balances, recomputed whenever related tables change.

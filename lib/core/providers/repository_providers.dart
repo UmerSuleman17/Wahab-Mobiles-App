@@ -5,6 +5,7 @@ import 'package:wm_app/core/providers/database_provider.dart';
 import 'package:wm_app/data/repositories/auth_repository.dart';
 import 'package:wm_app/data/repositories/business_repository.dart';
 import 'package:wm_app/data/repositories/product_repository.dart';
+import 'package:wm_app/data/repositories/product_variant_repository.dart';
 import 'package:wm_app/data/repositories/category_repository.dart';
 import 'package:wm_app/data/repositories/supplier_repository.dart';
 import 'package:wm_app/data/repositories/customer_repository.dart';
@@ -34,6 +35,10 @@ BusinessRepository businessRepository(Ref ref) =>
 @Riverpod(keepAlive: true)
 ProductRepository productRepository(Ref ref) =>
     ProductRepository(ref.watch(appDatabaseProvider));
+
+final productVariantRepositoryProvider = Provider<ProductVariantRepository>(
+  (ref) => ProductVariantRepository(ref.watch(appDatabaseProvider)),
+);
 
 @Riverpod(keepAlive: true)
 CategoryRepository categoryRepository(Ref ref) =>

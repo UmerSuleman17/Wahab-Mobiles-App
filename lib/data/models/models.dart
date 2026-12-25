@@ -1,5 +1,32 @@
 import 'package:wm_app/core/constants/enums.dart';
 import 'package:wm_app/core/database/app_database.dart';
+import 'package:wm_app/core/database/ledger.dart' show roundMoney;
+
+typedef PurchaseHistoryEntry = ({Purchase purchase, Supplier supplier});
+typedef SaleHistoryEntry = ({Sale sale, Customer? customer});
+
+/// Editable metadata for one independently stocked product variant.
+class ProductVariantInput {
+  const ProductVariantInput({
+    this.ram,
+    this.storage,
+    this.color,
+    this.sku,
+    this.barcode,
+    required this.purchasePrice,
+    required this.sellingPrice,
+    required this.minStock,
+  });
+
+  final String? ram;
+  final String? storage;
+  final String? color;
+  final String? sku;
+  final String? barcode;
+  final double purchasePrice;
+  final double sellingPrice;
+  final int minStock;
+}
 
 /// A product line in a sale or purchase being created.
 class LineItemInput {
@@ -7,9 +34,11 @@ class LineItemInput {
     required this.productId,
     required this.quantity,
     required this.unitPrice,
+    this.variantId,
   });
 
   final String productId;
+  final String? variantId;
   final double quantity;
   final double unitPrice;
 
@@ -24,10 +53,12 @@ class LineItemView {
     required this.quantity,
     required this.unitPrice,
     required this.total,
+    this.variant,
   });
 
   final String productId;
   final String productName;
+  final ProductVariant? variant;
   final double quantity;
   final double unitPrice;
   final double total;
@@ -168,6 +199,7 @@ class TransactionFilter {
     this.start,
     this.end,
     this.types = const {},
+    this.status,
     this.supplierId,
     this.customerId,
     this.productId,
@@ -180,6 +212,7 @@ class TransactionFilter {
   final DateTime? start;
   final DateTime? end;
   final Set<TransactionType> types;
+  final PaymentStatus? status;
   final String? supplierId;
   final String? customerId;
   final String? productId;
@@ -192,6 +225,7 @@ class TransactionFilter {
       start == null &&
       end == null &&
       types.isEmpty &&
+      status == null &&
       supplierId == null &&
       customerId == null &&
       productId == null &&
@@ -204,6 +238,7 @@ class TransactionFilter {
     DateTime? Function()? start,
     DateTime? Function()? end,
     Set<TransactionType>? types,
+    PaymentStatus? Function()? status,
     String? Function()? supplierId,
     String? Function()? customerId,
     String? Function()? productId,
@@ -216,6 +251,7 @@ class TransactionFilter {
       start: start != null ? start() : this.start,
       end: end != null ? end() : this.end,
       types: types ?? this.types,
+      status: status != null ? status() : this.status,
       supplierId: supplierId != null ? supplierId() : this.supplierId,
       customerId: customerId != null ? customerId() : this.customerId,
       productId: productId != null ? productId() : this.productId,
@@ -259,6 +295,15 @@ class DailyCashSummary {
   final double adjustments;
   final List<CashEntry> entries;
   final CashClosing? closing;
+
+  double get totalIncoming => roundMoney(openingBalance +
+      entries
+          .where((entry) => entry.amount > 0)
+          .fold<double>(0, (sum, entry) => sum + entry.amount));
+
+  double get totalOutgoing => roundMoney(entries
+      .where((entry) => entry.amount < 0)
+      .fold<double>(0, (sum, entry) => sum - entry.amount));
 
   /// Opening + Cash Sales + Other Income − Cash Purchases − Supplier Payments
   /// − Cash Expenses − Withdrawals ± Adjustments.

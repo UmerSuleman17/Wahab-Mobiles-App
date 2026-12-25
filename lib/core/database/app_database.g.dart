@@ -1606,6 +1606,40 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
       'name', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _productTypeMeta =
+      const VerificationMeta('productType');
+  @override
+  late final GeneratedColumn<String> productType = GeneratedColumn<String>(
+      'product_type', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('general'));
+  static const VerificationMeta _brandMeta = const VerificationMeta('brand');
+  @override
+  late final GeneratedColumn<String> brand = GeneratedColumn<String>(
+      'brand', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _modelMeta = const VerificationMeta('model');
+  @override
+  late final GeneratedColumn<String> model = GeneratedColumn<String>(
+      'model', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _ramMeta = const VerificationMeta('ram');
+  @override
+  late final GeneratedColumn<String> ram = GeneratedColumn<String>(
+      'ram', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _storageMeta =
+      const VerificationMeta('storage');
+  @override
+  late final GeneratedColumn<String> storage = GeneratedColumn<String>(
+      'storage', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<String> color = GeneratedColumn<String>(
+      'color', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _skuMeta = const VerificationMeta('sku');
   @override
   late final GeneratedColumn<String> sku = GeneratedColumn<String>(
@@ -1690,6 +1724,12 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
   List<GeneratedColumn> get $columns => [
         id,
         name,
+        productType,
+        brand,
+        model,
+        ram,
+        storage,
+        color,
         sku,
         barcode,
         categoryId,
@@ -1723,6 +1763,32 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
           _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     } else if (isInserting) {
       context.missing(_nameMeta);
+    }
+    if (data.containsKey('product_type')) {
+      context.handle(
+          _productTypeMeta,
+          productType.isAcceptableOrUnknown(
+              data['product_type']!, _productTypeMeta));
+    }
+    if (data.containsKey('brand')) {
+      context.handle(
+          _brandMeta, brand.isAcceptableOrUnknown(data['brand']!, _brandMeta));
+    }
+    if (data.containsKey('model')) {
+      context.handle(
+          _modelMeta, model.isAcceptableOrUnknown(data['model']!, _modelMeta));
+    }
+    if (data.containsKey('ram')) {
+      context.handle(
+          _ramMeta, ram.isAcceptableOrUnknown(data['ram']!, _ramMeta));
+    }
+    if (data.containsKey('storage')) {
+      context.handle(_storageMeta,
+          storage.isAcceptableOrUnknown(data['storage']!, _storageMeta));
+    }
+    if (data.containsKey('color')) {
+      context.handle(
+          _colorMeta, color.isAcceptableOrUnknown(data['color']!, _colorMeta));
     }
     if (data.containsKey('sku')) {
       context.handle(
@@ -1801,6 +1867,18 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       name: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      productType: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}product_type'])!,
+      brand: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}brand']),
+      model: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}model']),
+      ram: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}ram']),
+      storage: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}storage']),
+      color: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}color']),
       sku: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}sku']),
       barcode: attachedDatabase.typeMapping
@@ -1837,6 +1915,12 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
 class Product extends DataClass implements Insertable<Product> {
   final String id;
   final String name;
+  final String productType;
+  final String? brand;
+  final String? model;
+  final String? ram;
+  final String? storage;
+  final String? color;
   final String? sku;
   final String? barcode;
   final String? categoryId;
@@ -1852,6 +1936,12 @@ class Product extends DataClass implements Insertable<Product> {
   const Product(
       {required this.id,
       required this.name,
+      required this.productType,
+      this.brand,
+      this.model,
+      this.ram,
+      this.storage,
+      this.color,
       this.sku,
       this.barcode,
       this.categoryId,
@@ -1869,6 +1959,22 @@ class Product extends DataClass implements Insertable<Product> {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
+    map['product_type'] = Variable<String>(productType);
+    if (!nullToAbsent || brand != null) {
+      map['brand'] = Variable<String>(brand);
+    }
+    if (!nullToAbsent || model != null) {
+      map['model'] = Variable<String>(model);
+    }
+    if (!nullToAbsent || ram != null) {
+      map['ram'] = Variable<String>(ram);
+    }
+    if (!nullToAbsent || storage != null) {
+      map['storage'] = Variable<String>(storage);
+    }
+    if (!nullToAbsent || color != null) {
+      map['color'] = Variable<String>(color);
+    }
     if (!nullToAbsent || sku != null) {
       map['sku'] = Variable<String>(sku);
     }
@@ -1900,6 +2006,17 @@ class Product extends DataClass implements Insertable<Product> {
     return ProductsCompanion(
       id: Value(id),
       name: Value(name),
+      productType: Value(productType),
+      brand:
+          brand == null && nullToAbsent ? const Value.absent() : Value(brand),
+      model:
+          model == null && nullToAbsent ? const Value.absent() : Value(model),
+      ram: ram == null && nullToAbsent ? const Value.absent() : Value(ram),
+      storage: storage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(storage),
+      color:
+          color == null && nullToAbsent ? const Value.absent() : Value(color),
       sku: sku == null && nullToAbsent ? const Value.absent() : Value(sku),
       barcode: barcode == null && nullToAbsent
           ? const Value.absent()
@@ -1930,6 +2047,12 @@ class Product extends DataClass implements Insertable<Product> {
     return Product(
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
+      productType: serializer.fromJson<String>(json['productType']),
+      brand: serializer.fromJson<String?>(json['brand']),
+      model: serializer.fromJson<String?>(json['model']),
+      ram: serializer.fromJson<String?>(json['ram']),
+      storage: serializer.fromJson<String?>(json['storage']),
+      color: serializer.fromJson<String?>(json['color']),
       sku: serializer.fromJson<String?>(json['sku']),
       barcode: serializer.fromJson<String?>(json['barcode']),
       categoryId: serializer.fromJson<String?>(json['categoryId']),
@@ -1950,6 +2073,12 @@ class Product extends DataClass implements Insertable<Product> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
+      'productType': serializer.toJson<String>(productType),
+      'brand': serializer.toJson<String?>(brand),
+      'model': serializer.toJson<String?>(model),
+      'ram': serializer.toJson<String?>(ram),
+      'storage': serializer.toJson<String?>(storage),
+      'color': serializer.toJson<String?>(color),
       'sku': serializer.toJson<String?>(sku),
       'barcode': serializer.toJson<String?>(barcode),
       'categoryId': serializer.toJson<String?>(categoryId),
@@ -1968,6 +2097,12 @@ class Product extends DataClass implements Insertable<Product> {
   Product copyWith(
           {String? id,
           String? name,
+          String? productType,
+          Value<String?> brand = const Value.absent(),
+          Value<String?> model = const Value.absent(),
+          Value<String?> ram = const Value.absent(),
+          Value<String?> storage = const Value.absent(),
+          Value<String?> color = const Value.absent(),
           Value<String?> sku = const Value.absent(),
           Value<String?> barcode = const Value.absent(),
           Value<String?> categoryId = const Value.absent(),
@@ -1983,6 +2118,12 @@ class Product extends DataClass implements Insertable<Product> {
       Product(
         id: id ?? this.id,
         name: name ?? this.name,
+        productType: productType ?? this.productType,
+        brand: brand.present ? brand.value : this.brand,
+        model: model.present ? model.value : this.model,
+        ram: ram.present ? ram.value : this.ram,
+        storage: storage.present ? storage.value : this.storage,
+        color: color.present ? color.value : this.color,
         sku: sku.present ? sku.value : this.sku,
         barcode: barcode.present ? barcode.value : this.barcode,
         categoryId: categoryId.present ? categoryId.value : this.categoryId,
@@ -2000,6 +2141,13 @@ class Product extends DataClass implements Insertable<Product> {
     return Product(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
+      productType:
+          data.productType.present ? data.productType.value : this.productType,
+      brand: data.brand.present ? data.brand.value : this.brand,
+      model: data.model.present ? data.model.value : this.model,
+      ram: data.ram.present ? data.ram.value : this.ram,
+      storage: data.storage.present ? data.storage.value : this.storage,
+      color: data.color.present ? data.color.value : this.color,
       sku: data.sku.present ? data.sku.value : this.sku,
       barcode: data.barcode.present ? data.barcode.value : this.barcode,
       categoryId:
@@ -2026,6 +2174,12 @@ class Product extends DataClass implements Insertable<Product> {
     return (StringBuffer('Product(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('productType: $productType, ')
+          ..write('brand: $brand, ')
+          ..write('model: $model, ')
+          ..write('ram: $ram, ')
+          ..write('storage: $storage, ')
+          ..write('color: $color, ')
           ..write('sku: $sku, ')
           ..write('barcode: $barcode, ')
           ..write('categoryId: $categoryId, ')
@@ -2046,6 +2200,12 @@ class Product extends DataClass implements Insertable<Product> {
   int get hashCode => Object.hash(
       id,
       name,
+      productType,
+      brand,
+      model,
+      ram,
+      storage,
+      color,
       sku,
       barcode,
       categoryId,
@@ -2064,6 +2224,12 @@ class Product extends DataClass implements Insertable<Product> {
       (other is Product &&
           other.id == this.id &&
           other.name == this.name &&
+          other.productType == this.productType &&
+          other.brand == this.brand &&
+          other.model == this.model &&
+          other.ram == this.ram &&
+          other.storage == this.storage &&
+          other.color == this.color &&
           other.sku == this.sku &&
           other.barcode == this.barcode &&
           other.categoryId == this.categoryId &&
@@ -2081,6 +2247,12 @@ class Product extends DataClass implements Insertable<Product> {
 class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<String> id;
   final Value<String> name;
+  final Value<String> productType;
+  final Value<String?> brand;
+  final Value<String?> model;
+  final Value<String?> ram;
+  final Value<String?> storage;
+  final Value<String?> color;
   final Value<String?> sku;
   final Value<String?> barcode;
   final Value<String?> categoryId;
@@ -2097,6 +2269,12 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   const ProductsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
+    this.productType = const Value.absent(),
+    this.brand = const Value.absent(),
+    this.model = const Value.absent(),
+    this.ram = const Value.absent(),
+    this.storage = const Value.absent(),
+    this.color = const Value.absent(),
     this.sku = const Value.absent(),
     this.barcode = const Value.absent(),
     this.categoryId = const Value.absent(),
@@ -2114,6 +2292,12 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   ProductsCompanion.insert({
     required String id,
     required String name,
+    this.productType = const Value.absent(),
+    this.brand = const Value.absent(),
+    this.model = const Value.absent(),
+    this.ram = const Value.absent(),
+    this.storage = const Value.absent(),
+    this.color = const Value.absent(),
     this.sku = const Value.absent(),
     this.barcode = const Value.absent(),
     this.categoryId = const Value.absent(),
@@ -2136,6 +2320,12 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   static Insertable<Product> custom({
     Expression<String>? id,
     Expression<String>? name,
+    Expression<String>? productType,
+    Expression<String>? brand,
+    Expression<String>? model,
+    Expression<String>? ram,
+    Expression<String>? storage,
+    Expression<String>? color,
     Expression<String>? sku,
     Expression<String>? barcode,
     Expression<String>? categoryId,
@@ -2153,6 +2343,12 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
+      if (productType != null) 'product_type': productType,
+      if (brand != null) 'brand': brand,
+      if (model != null) 'model': model,
+      if (ram != null) 'ram': ram,
+      if (storage != null) 'storage': storage,
+      if (color != null) 'color': color,
       if (sku != null) 'sku': sku,
       if (barcode != null) 'barcode': barcode,
       if (categoryId != null) 'category_id': categoryId,
@@ -2172,6 +2368,12 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   ProductsCompanion copyWith(
       {Value<String>? id,
       Value<String>? name,
+      Value<String>? productType,
+      Value<String?>? brand,
+      Value<String?>? model,
+      Value<String?>? ram,
+      Value<String?>? storage,
+      Value<String?>? color,
       Value<String?>? sku,
       Value<String?>? barcode,
       Value<String?>? categoryId,
@@ -2188,6 +2390,12 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     return ProductsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
+      productType: productType ?? this.productType,
+      brand: brand ?? this.brand,
+      model: model ?? this.model,
+      ram: ram ?? this.ram,
+      storage: storage ?? this.storage,
+      color: color ?? this.color,
       sku: sku ?? this.sku,
       barcode: barcode ?? this.barcode,
       categoryId: categoryId ?? this.categoryId,
@@ -2212,6 +2420,24 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
+    }
+    if (productType.present) {
+      map['product_type'] = Variable<String>(productType.value);
+    }
+    if (brand.present) {
+      map['brand'] = Variable<String>(brand.value);
+    }
+    if (model.present) {
+      map['model'] = Variable<String>(model.value);
+    }
+    if (ram.present) {
+      map['ram'] = Variable<String>(ram.value);
+    }
+    if (storage.present) {
+      map['storage'] = Variable<String>(storage.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<String>(color.value);
     }
     if (sku.present) {
       map['sku'] = Variable<String>(sku.value);
@@ -2260,6 +2486,12 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     return (StringBuffer('ProductsCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('productType: $productType, ')
+          ..write('brand: $brand, ')
+          ..write('model: $model, ')
+          ..write('ram: $ram, ')
+          ..write('storage: $storage, ')
+          ..write('color: $color, ')
           ..write('sku: $sku, ')
           ..write('barcode: $barcode, ')
           ..write('categoryId: $categoryId, ')
@@ -2270,6 +2502,683 @@ class ProductsCompanion extends UpdateCompanion<Product> {
           ..write('supplierId: $supplierId, ')
           ..write('imagePath: $imagePath, ')
           ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProductVariantsTable extends ProductVariants
+    with TableInfo<$ProductVariantsTable, ProductVariant> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProductVariantsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _productIdMeta =
+      const VerificationMeta('productId');
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+      'product_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES products (id) ON DELETE CASCADE'));
+  static const VerificationMeta _ramMeta = const VerificationMeta('ram');
+  @override
+  late final GeneratedColumn<String> ram = GeneratedColumn<String>(
+      'ram', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _storageMeta =
+      const VerificationMeta('storage');
+  @override
+  late final GeneratedColumn<String> storage = GeneratedColumn<String>(
+      'storage', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<String> color = GeneratedColumn<String>(
+      'color', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _skuMeta = const VerificationMeta('sku');
+  @override
+  late final GeneratedColumn<String> sku = GeneratedColumn<String>(
+      'sku', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _barcodeMeta =
+      const VerificationMeta('barcode');
+  @override
+  late final GeneratedColumn<String> barcode = GeneratedColumn<String>(
+      'barcode', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _purchasePriceMeta =
+      const VerificationMeta('purchasePrice');
+  @override
+  late final GeneratedColumn<double> purchasePrice = GeneratedColumn<double>(
+      'purchase_price', aliasedName, false,
+      type: DriftSqlType.double, requiredDuringInsert: true);
+  static const VerificationMeta _sellingPriceMeta =
+      const VerificationMeta('sellingPrice');
+  @override
+  late final GeneratedColumn<double> sellingPrice = GeneratedColumn<double>(
+      'selling_price', aliasedName, false,
+      type: DriftSqlType.double, requiredDuringInsert: true);
+  static const VerificationMeta _quantityMeta =
+      const VerificationMeta('quantity');
+  @override
+  late final GeneratedColumn<double> quantity = GeneratedColumn<double>(
+      'quantity', aliasedName, false,
+      type: DriftSqlType.double,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _minStockMeta =
+      const VerificationMeta('minStock');
+  @override
+  late final GeneratedColumn<int> minStock = GeneratedColumn<int>(
+      'min_stock', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(5));
+  static const VerificationMeta _isDefaultMeta =
+      const VerificationMeta('isDefault');
+  @override
+  late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
+      'is_default', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_default" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        productId,
+        ram,
+        storage,
+        color,
+        sku,
+        barcode,
+        purchasePrice,
+        sellingPrice,
+        quantity,
+        minStock,
+        isDefault,
+        createdAt,
+        updatedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'product_variants';
+  @override
+  VerificationContext validateIntegrity(Insertable<ProductVariant> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(_productIdMeta,
+          productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta));
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('ram')) {
+      context.handle(
+          _ramMeta, ram.isAcceptableOrUnknown(data['ram']!, _ramMeta));
+    }
+    if (data.containsKey('storage')) {
+      context.handle(_storageMeta,
+          storage.isAcceptableOrUnknown(data['storage']!, _storageMeta));
+    }
+    if (data.containsKey('color')) {
+      context.handle(
+          _colorMeta, color.isAcceptableOrUnknown(data['color']!, _colorMeta));
+    }
+    if (data.containsKey('sku')) {
+      context.handle(
+          _skuMeta, sku.isAcceptableOrUnknown(data['sku']!, _skuMeta));
+    }
+    if (data.containsKey('barcode')) {
+      context.handle(_barcodeMeta,
+          barcode.isAcceptableOrUnknown(data['barcode']!, _barcodeMeta));
+    }
+    if (data.containsKey('purchase_price')) {
+      context.handle(
+          _purchasePriceMeta,
+          purchasePrice.isAcceptableOrUnknown(
+              data['purchase_price']!, _purchasePriceMeta));
+    } else if (isInserting) {
+      context.missing(_purchasePriceMeta);
+    }
+    if (data.containsKey('selling_price')) {
+      context.handle(
+          _sellingPriceMeta,
+          sellingPrice.isAcceptableOrUnknown(
+              data['selling_price']!, _sellingPriceMeta));
+    } else if (isInserting) {
+      context.missing(_sellingPriceMeta);
+    }
+    if (data.containsKey('quantity')) {
+      context.handle(_quantityMeta,
+          quantity.isAcceptableOrUnknown(data['quantity']!, _quantityMeta));
+    }
+    if (data.containsKey('min_stock')) {
+      context.handle(_minStockMeta,
+          minStock.isAcceptableOrUnknown(data['min_stock']!, _minStockMeta));
+    }
+    if (data.containsKey('is_default')) {
+      context.handle(_isDefaultMeta,
+          isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProductVariant map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProductVariant(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      productId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}product_id'])!,
+      ram: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}ram']),
+      storage: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}storage']),
+      color: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}color']),
+      sku: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sku']),
+      barcode: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}barcode']),
+      purchasePrice: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}purchase_price'])!,
+      sellingPrice: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}selling_price'])!,
+      quantity: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}quantity'])!,
+      minStock: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}min_stock'])!,
+      isDefault: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_default'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $ProductVariantsTable createAlias(String alias) {
+    return $ProductVariantsTable(attachedDatabase, alias);
+  }
+}
+
+class ProductVariant extends DataClass implements Insertable<ProductVariant> {
+  final String id;
+  final String productId;
+  final String? ram;
+  final String? storage;
+  final String? color;
+  final String? sku;
+  final String? barcode;
+  final double purchasePrice;
+  final double sellingPrice;
+  final double quantity;
+  final int minStock;
+  final bool isDefault;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const ProductVariant(
+      {required this.id,
+      required this.productId,
+      this.ram,
+      this.storage,
+      this.color,
+      this.sku,
+      this.barcode,
+      required this.purchasePrice,
+      required this.sellingPrice,
+      required this.quantity,
+      required this.minStock,
+      required this.isDefault,
+      required this.createdAt,
+      required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['product_id'] = Variable<String>(productId);
+    if (!nullToAbsent || ram != null) {
+      map['ram'] = Variable<String>(ram);
+    }
+    if (!nullToAbsent || storage != null) {
+      map['storage'] = Variable<String>(storage);
+    }
+    if (!nullToAbsent || color != null) {
+      map['color'] = Variable<String>(color);
+    }
+    if (!nullToAbsent || sku != null) {
+      map['sku'] = Variable<String>(sku);
+    }
+    if (!nullToAbsent || barcode != null) {
+      map['barcode'] = Variable<String>(barcode);
+    }
+    map['purchase_price'] = Variable<double>(purchasePrice);
+    map['selling_price'] = Variable<double>(sellingPrice);
+    map['quantity'] = Variable<double>(quantity);
+    map['min_stock'] = Variable<int>(minStock);
+    map['is_default'] = Variable<bool>(isDefault);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  ProductVariantsCompanion toCompanion(bool nullToAbsent) {
+    return ProductVariantsCompanion(
+      id: Value(id),
+      productId: Value(productId),
+      ram: ram == null && nullToAbsent ? const Value.absent() : Value(ram),
+      storage: storage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(storage),
+      color:
+          color == null && nullToAbsent ? const Value.absent() : Value(color),
+      sku: sku == null && nullToAbsent ? const Value.absent() : Value(sku),
+      barcode: barcode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(barcode),
+      purchasePrice: Value(purchasePrice),
+      sellingPrice: Value(sellingPrice),
+      quantity: Value(quantity),
+      minStock: Value(minStock),
+      isDefault: Value(isDefault),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ProductVariant.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProductVariant(
+      id: serializer.fromJson<String>(json['id']),
+      productId: serializer.fromJson<String>(json['productId']),
+      ram: serializer.fromJson<String?>(json['ram']),
+      storage: serializer.fromJson<String?>(json['storage']),
+      color: serializer.fromJson<String?>(json['color']),
+      sku: serializer.fromJson<String?>(json['sku']),
+      barcode: serializer.fromJson<String?>(json['barcode']),
+      purchasePrice: serializer.fromJson<double>(json['purchasePrice']),
+      sellingPrice: serializer.fromJson<double>(json['sellingPrice']),
+      quantity: serializer.fromJson<double>(json['quantity']),
+      minStock: serializer.fromJson<int>(json['minStock']),
+      isDefault: serializer.fromJson<bool>(json['isDefault']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'productId': serializer.toJson<String>(productId),
+      'ram': serializer.toJson<String?>(ram),
+      'storage': serializer.toJson<String?>(storage),
+      'color': serializer.toJson<String?>(color),
+      'sku': serializer.toJson<String?>(sku),
+      'barcode': serializer.toJson<String?>(barcode),
+      'purchasePrice': serializer.toJson<double>(purchasePrice),
+      'sellingPrice': serializer.toJson<double>(sellingPrice),
+      'quantity': serializer.toJson<double>(quantity),
+      'minStock': serializer.toJson<int>(minStock),
+      'isDefault': serializer.toJson<bool>(isDefault),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  ProductVariant copyWith(
+          {String? id,
+          String? productId,
+          Value<String?> ram = const Value.absent(),
+          Value<String?> storage = const Value.absent(),
+          Value<String?> color = const Value.absent(),
+          Value<String?> sku = const Value.absent(),
+          Value<String?> barcode = const Value.absent(),
+          double? purchasePrice,
+          double? sellingPrice,
+          double? quantity,
+          int? minStock,
+          bool? isDefault,
+          DateTime? createdAt,
+          DateTime? updatedAt}) =>
+      ProductVariant(
+        id: id ?? this.id,
+        productId: productId ?? this.productId,
+        ram: ram.present ? ram.value : this.ram,
+        storage: storage.present ? storage.value : this.storage,
+        color: color.present ? color.value : this.color,
+        sku: sku.present ? sku.value : this.sku,
+        barcode: barcode.present ? barcode.value : this.barcode,
+        purchasePrice: purchasePrice ?? this.purchasePrice,
+        sellingPrice: sellingPrice ?? this.sellingPrice,
+        quantity: quantity ?? this.quantity,
+        minStock: minStock ?? this.minStock,
+        isDefault: isDefault ?? this.isDefault,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  ProductVariant copyWithCompanion(ProductVariantsCompanion data) {
+    return ProductVariant(
+      id: data.id.present ? data.id.value : this.id,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      ram: data.ram.present ? data.ram.value : this.ram,
+      storage: data.storage.present ? data.storage.value : this.storage,
+      color: data.color.present ? data.color.value : this.color,
+      sku: data.sku.present ? data.sku.value : this.sku,
+      barcode: data.barcode.present ? data.barcode.value : this.barcode,
+      purchasePrice: data.purchasePrice.present
+          ? data.purchasePrice.value
+          : this.purchasePrice,
+      sellingPrice: data.sellingPrice.present
+          ? data.sellingPrice.value
+          : this.sellingPrice,
+      quantity: data.quantity.present ? data.quantity.value : this.quantity,
+      minStock: data.minStock.present ? data.minStock.value : this.minStock,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductVariant(')
+          ..write('id: $id, ')
+          ..write('productId: $productId, ')
+          ..write('ram: $ram, ')
+          ..write('storage: $storage, ')
+          ..write('color: $color, ')
+          ..write('sku: $sku, ')
+          ..write('barcode: $barcode, ')
+          ..write('purchasePrice: $purchasePrice, ')
+          ..write('sellingPrice: $sellingPrice, ')
+          ..write('quantity: $quantity, ')
+          ..write('minStock: $minStock, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      productId,
+      ram,
+      storage,
+      color,
+      sku,
+      barcode,
+      purchasePrice,
+      sellingPrice,
+      quantity,
+      minStock,
+      isDefault,
+      createdAt,
+      updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProductVariant &&
+          other.id == this.id &&
+          other.productId == this.productId &&
+          other.ram == this.ram &&
+          other.storage == this.storage &&
+          other.color == this.color &&
+          other.sku == this.sku &&
+          other.barcode == this.barcode &&
+          other.purchasePrice == this.purchasePrice &&
+          other.sellingPrice == this.sellingPrice &&
+          other.quantity == this.quantity &&
+          other.minStock == this.minStock &&
+          other.isDefault == this.isDefault &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ProductVariantsCompanion extends UpdateCompanion<ProductVariant> {
+  final Value<String> id;
+  final Value<String> productId;
+  final Value<String?> ram;
+  final Value<String?> storage;
+  final Value<String?> color;
+  final Value<String?> sku;
+  final Value<String?> barcode;
+  final Value<double> purchasePrice;
+  final Value<double> sellingPrice;
+  final Value<double> quantity;
+  final Value<int> minStock;
+  final Value<bool> isDefault;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const ProductVariantsCompanion({
+    this.id = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.ram = const Value.absent(),
+    this.storage = const Value.absent(),
+    this.color = const Value.absent(),
+    this.sku = const Value.absent(),
+    this.barcode = const Value.absent(),
+    this.purchasePrice = const Value.absent(),
+    this.sellingPrice = const Value.absent(),
+    this.quantity = const Value.absent(),
+    this.minStock = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProductVariantsCompanion.insert({
+    required String id,
+    required String productId,
+    this.ram = const Value.absent(),
+    this.storage = const Value.absent(),
+    this.color = const Value.absent(),
+    this.sku = const Value.absent(),
+    this.barcode = const Value.absent(),
+    required double purchasePrice,
+    required double sellingPrice,
+    this.quantity = const Value.absent(),
+    this.minStock = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        productId = Value(productId),
+        purchasePrice = Value(purchasePrice),
+        sellingPrice = Value(sellingPrice),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
+  static Insertable<ProductVariant> custom({
+    Expression<String>? id,
+    Expression<String>? productId,
+    Expression<String>? ram,
+    Expression<String>? storage,
+    Expression<String>? color,
+    Expression<String>? sku,
+    Expression<String>? barcode,
+    Expression<double>? purchasePrice,
+    Expression<double>? sellingPrice,
+    Expression<double>? quantity,
+    Expression<int>? minStock,
+    Expression<bool>? isDefault,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (productId != null) 'product_id': productId,
+      if (ram != null) 'ram': ram,
+      if (storage != null) 'storage': storage,
+      if (color != null) 'color': color,
+      if (sku != null) 'sku': sku,
+      if (barcode != null) 'barcode': barcode,
+      if (purchasePrice != null) 'purchase_price': purchasePrice,
+      if (sellingPrice != null) 'selling_price': sellingPrice,
+      if (quantity != null) 'quantity': quantity,
+      if (minStock != null) 'min_stock': minStock,
+      if (isDefault != null) 'is_default': isDefault,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProductVariantsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? productId,
+      Value<String?>? ram,
+      Value<String?>? storage,
+      Value<String?>? color,
+      Value<String?>? sku,
+      Value<String?>? barcode,
+      Value<double>? purchasePrice,
+      Value<double>? sellingPrice,
+      Value<double>? quantity,
+      Value<int>? minStock,
+      Value<bool>? isDefault,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<int>? rowid}) {
+    return ProductVariantsCompanion(
+      id: id ?? this.id,
+      productId: productId ?? this.productId,
+      ram: ram ?? this.ram,
+      storage: storage ?? this.storage,
+      color: color ?? this.color,
+      sku: sku ?? this.sku,
+      barcode: barcode ?? this.barcode,
+      purchasePrice: purchasePrice ?? this.purchasePrice,
+      sellingPrice: sellingPrice ?? this.sellingPrice,
+      quantity: quantity ?? this.quantity,
+      minStock: minStock ?? this.minStock,
+      isDefault: isDefault ?? this.isDefault,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (ram.present) {
+      map['ram'] = Variable<String>(ram.value);
+    }
+    if (storage.present) {
+      map['storage'] = Variable<String>(storage.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<String>(color.value);
+    }
+    if (sku.present) {
+      map['sku'] = Variable<String>(sku.value);
+    }
+    if (barcode.present) {
+      map['barcode'] = Variable<String>(barcode.value);
+    }
+    if (purchasePrice.present) {
+      map['purchase_price'] = Variable<double>(purchasePrice.value);
+    }
+    if (sellingPrice.present) {
+      map['selling_price'] = Variable<double>(sellingPrice.value);
+    }
+    if (quantity.present) {
+      map['quantity'] = Variable<double>(quantity.value);
+    }
+    if (minStock.present) {
+      map['min_stock'] = Variable<int>(minStock.value);
+    }
+    if (isDefault.present) {
+      map['is_default'] = Variable<bool>(isDefault.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductVariantsCompanion(')
+          ..write('id: $id, ')
+          ..write('productId: $productId, ')
+          ..write('ram: $ram, ')
+          ..write('storage: $storage, ')
+          ..write('color: $color, ')
+          ..write('sku: $sku, ')
+          ..write('barcode: $barcode, ')
+          ..write('purchasePrice: $purchasePrice, ')
+          ..write('sellingPrice: $sellingPrice, ')
+          ..write('quantity: $quantity, ')
+          ..write('minStock: $minStock, ')
+          ..write('isDefault: $isDefault, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -2622,6 +3531,486 @@ class CustomersCompanion extends UpdateCompanion<Customer> {
   }
 }
 
+class $BankAccountsTable extends BankAccounts
+    with TableInfo<$BankAccountsTable, BankAccount> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BankAccountsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _bankNameMeta =
+      const VerificationMeta('bankName');
+  @override
+  late final GeneratedColumn<String> bankName = GeneratedColumn<String>(
+      'bank_name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _accountHolderMeta =
+      const VerificationMeta('accountHolder');
+  @override
+  late final GeneratedColumn<String> accountHolder = GeneratedColumn<String>(
+      'account_holder', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _maskedIdentifierMeta =
+      const VerificationMeta('maskedIdentifier');
+  @override
+  late final GeneratedColumn<String> maskedIdentifier = GeneratedColumn<String>(
+      'masked_identifier', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nicknameMeta =
+      const VerificationMeta('nickname');
+  @override
+  late final GeneratedColumn<String> nickname = GeneratedColumn<String>(
+      'nickname', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _branchMeta = const VerificationMeta('branch');
+  @override
+  late final GeneratedColumn<String> branch = GeneratedColumn<String>(
+      'branch', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _requiresReentryMeta =
+      const VerificationMeta('requiresReentry');
+  @override
+  late final GeneratedColumn<bool> requiresReentry = GeneratedColumn<bool>(
+      'requires_reentry', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("requires_reentry" IN (0, 1))'),
+      defaultValue: const Constant(true));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        bankName,
+        accountHolder,
+        maskedIdentifier,
+        nickname,
+        branch,
+        requiresReentry,
+        createdAt,
+        updatedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'bank_accounts';
+  @override
+  VerificationContext validateIntegrity(Insertable<BankAccount> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('bank_name')) {
+      context.handle(_bankNameMeta,
+          bankName.isAcceptableOrUnknown(data['bank_name']!, _bankNameMeta));
+    } else if (isInserting) {
+      context.missing(_bankNameMeta);
+    }
+    if (data.containsKey('account_holder')) {
+      context.handle(
+          _accountHolderMeta,
+          accountHolder.isAcceptableOrUnknown(
+              data['account_holder']!, _accountHolderMeta));
+    } else if (isInserting) {
+      context.missing(_accountHolderMeta);
+    }
+    if (data.containsKey('masked_identifier')) {
+      context.handle(
+          _maskedIdentifierMeta,
+          maskedIdentifier.isAcceptableOrUnknown(
+              data['masked_identifier']!, _maskedIdentifierMeta));
+    } else if (isInserting) {
+      context.missing(_maskedIdentifierMeta);
+    }
+    if (data.containsKey('nickname')) {
+      context.handle(_nicknameMeta,
+          nickname.isAcceptableOrUnknown(data['nickname']!, _nicknameMeta));
+    }
+    if (data.containsKey('branch')) {
+      context.handle(_branchMeta,
+          branch.isAcceptableOrUnknown(data['branch']!, _branchMeta));
+    }
+    if (data.containsKey('requires_reentry')) {
+      context.handle(
+          _requiresReentryMeta,
+          requiresReentry.isAcceptableOrUnknown(
+              data['requires_reentry']!, _requiresReentryMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BankAccount map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BankAccount(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      bankName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}bank_name'])!,
+      accountHolder: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}account_holder'])!,
+      maskedIdentifier: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}masked_identifier'])!,
+      nickname: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}nickname']),
+      branch: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}branch']),
+      requiresReentry: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}requires_reentry'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $BankAccountsTable createAlias(String alias) {
+    return $BankAccountsTable(attachedDatabase, alias);
+  }
+}
+
+class BankAccount extends DataClass implements Insertable<BankAccount> {
+  final String id;
+  final String bankName;
+  final String accountHolder;
+  final String maskedIdentifier;
+  final String? nickname;
+  final String? branch;
+  final bool requiresReentry;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const BankAccount(
+      {required this.id,
+      required this.bankName,
+      required this.accountHolder,
+      required this.maskedIdentifier,
+      this.nickname,
+      this.branch,
+      required this.requiresReentry,
+      required this.createdAt,
+      required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['bank_name'] = Variable<String>(bankName);
+    map['account_holder'] = Variable<String>(accountHolder);
+    map['masked_identifier'] = Variable<String>(maskedIdentifier);
+    if (!nullToAbsent || nickname != null) {
+      map['nickname'] = Variable<String>(nickname);
+    }
+    if (!nullToAbsent || branch != null) {
+      map['branch'] = Variable<String>(branch);
+    }
+    map['requires_reentry'] = Variable<bool>(requiresReentry);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  BankAccountsCompanion toCompanion(bool nullToAbsent) {
+    return BankAccountsCompanion(
+      id: Value(id),
+      bankName: Value(bankName),
+      accountHolder: Value(accountHolder),
+      maskedIdentifier: Value(maskedIdentifier),
+      nickname: nickname == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nickname),
+      branch:
+          branch == null && nullToAbsent ? const Value.absent() : Value(branch),
+      requiresReentry: Value(requiresReentry),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory BankAccount.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BankAccount(
+      id: serializer.fromJson<String>(json['id']),
+      bankName: serializer.fromJson<String>(json['bankName']),
+      accountHolder: serializer.fromJson<String>(json['accountHolder']),
+      maskedIdentifier: serializer.fromJson<String>(json['maskedIdentifier']),
+      nickname: serializer.fromJson<String?>(json['nickname']),
+      branch: serializer.fromJson<String?>(json['branch']),
+      requiresReentry: serializer.fromJson<bool>(json['requiresReentry']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'bankName': serializer.toJson<String>(bankName),
+      'accountHolder': serializer.toJson<String>(accountHolder),
+      'maskedIdentifier': serializer.toJson<String>(maskedIdentifier),
+      'nickname': serializer.toJson<String?>(nickname),
+      'branch': serializer.toJson<String?>(branch),
+      'requiresReentry': serializer.toJson<bool>(requiresReentry),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  BankAccount copyWith(
+          {String? id,
+          String? bankName,
+          String? accountHolder,
+          String? maskedIdentifier,
+          Value<String?> nickname = const Value.absent(),
+          Value<String?> branch = const Value.absent(),
+          bool? requiresReentry,
+          DateTime? createdAt,
+          DateTime? updatedAt}) =>
+      BankAccount(
+        id: id ?? this.id,
+        bankName: bankName ?? this.bankName,
+        accountHolder: accountHolder ?? this.accountHolder,
+        maskedIdentifier: maskedIdentifier ?? this.maskedIdentifier,
+        nickname: nickname.present ? nickname.value : this.nickname,
+        branch: branch.present ? branch.value : this.branch,
+        requiresReentry: requiresReentry ?? this.requiresReentry,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  BankAccount copyWithCompanion(BankAccountsCompanion data) {
+    return BankAccount(
+      id: data.id.present ? data.id.value : this.id,
+      bankName: data.bankName.present ? data.bankName.value : this.bankName,
+      accountHolder: data.accountHolder.present
+          ? data.accountHolder.value
+          : this.accountHolder,
+      maskedIdentifier: data.maskedIdentifier.present
+          ? data.maskedIdentifier.value
+          : this.maskedIdentifier,
+      nickname: data.nickname.present ? data.nickname.value : this.nickname,
+      branch: data.branch.present ? data.branch.value : this.branch,
+      requiresReentry: data.requiresReentry.present
+          ? data.requiresReentry.value
+          : this.requiresReentry,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BankAccount(')
+          ..write('id: $id, ')
+          ..write('bankName: $bankName, ')
+          ..write('accountHolder: $accountHolder, ')
+          ..write('maskedIdentifier: $maskedIdentifier, ')
+          ..write('nickname: $nickname, ')
+          ..write('branch: $branch, ')
+          ..write('requiresReentry: $requiresReentry, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, bankName, accountHolder, maskedIdentifier,
+      nickname, branch, requiresReentry, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BankAccount &&
+          other.id == this.id &&
+          other.bankName == this.bankName &&
+          other.accountHolder == this.accountHolder &&
+          other.maskedIdentifier == this.maskedIdentifier &&
+          other.nickname == this.nickname &&
+          other.branch == this.branch &&
+          other.requiresReentry == this.requiresReentry &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class BankAccountsCompanion extends UpdateCompanion<BankAccount> {
+  final Value<String> id;
+  final Value<String> bankName;
+  final Value<String> accountHolder;
+  final Value<String> maskedIdentifier;
+  final Value<String?> nickname;
+  final Value<String?> branch;
+  final Value<bool> requiresReentry;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const BankAccountsCompanion({
+    this.id = const Value.absent(),
+    this.bankName = const Value.absent(),
+    this.accountHolder = const Value.absent(),
+    this.maskedIdentifier = const Value.absent(),
+    this.nickname = const Value.absent(),
+    this.branch = const Value.absent(),
+    this.requiresReentry = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BankAccountsCompanion.insert({
+    required String id,
+    required String bankName,
+    required String accountHolder,
+    required String maskedIdentifier,
+    this.nickname = const Value.absent(),
+    this.branch = const Value.absent(),
+    this.requiresReentry = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        bankName = Value(bankName),
+        accountHolder = Value(accountHolder),
+        maskedIdentifier = Value(maskedIdentifier),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
+  static Insertable<BankAccount> custom({
+    Expression<String>? id,
+    Expression<String>? bankName,
+    Expression<String>? accountHolder,
+    Expression<String>? maskedIdentifier,
+    Expression<String>? nickname,
+    Expression<String>? branch,
+    Expression<bool>? requiresReentry,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (bankName != null) 'bank_name': bankName,
+      if (accountHolder != null) 'account_holder': accountHolder,
+      if (maskedIdentifier != null) 'masked_identifier': maskedIdentifier,
+      if (nickname != null) 'nickname': nickname,
+      if (branch != null) 'branch': branch,
+      if (requiresReentry != null) 'requires_reentry': requiresReentry,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BankAccountsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? bankName,
+      Value<String>? accountHolder,
+      Value<String>? maskedIdentifier,
+      Value<String?>? nickname,
+      Value<String?>? branch,
+      Value<bool>? requiresReentry,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt,
+      Value<int>? rowid}) {
+    return BankAccountsCompanion(
+      id: id ?? this.id,
+      bankName: bankName ?? this.bankName,
+      accountHolder: accountHolder ?? this.accountHolder,
+      maskedIdentifier: maskedIdentifier ?? this.maskedIdentifier,
+      nickname: nickname ?? this.nickname,
+      branch: branch ?? this.branch,
+      requiresReentry: requiresReentry ?? this.requiresReentry,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (bankName.present) {
+      map['bank_name'] = Variable<String>(bankName.value);
+    }
+    if (accountHolder.present) {
+      map['account_holder'] = Variable<String>(accountHolder.value);
+    }
+    if (maskedIdentifier.present) {
+      map['masked_identifier'] = Variable<String>(maskedIdentifier.value);
+    }
+    if (nickname.present) {
+      map['nickname'] = Variable<String>(nickname.value);
+    }
+    if (branch.present) {
+      map['branch'] = Variable<String>(branch.value);
+    }
+    if (requiresReentry.present) {
+      map['requires_reentry'] = Variable<bool>(requiresReentry.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BankAccountsCompanion(')
+          ..write('id: $id, ')
+          ..write('bankName: $bankName, ')
+          ..write('accountHolder: $accountHolder, ')
+          ..write('maskedIdentifier: $maskedIdentifier, ')
+          ..write('nickname: $nickname, ')
+          ..write('branch: $branch, ')
+          ..write('requiresReentry: $requiresReentry, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -2647,6 +4036,15 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
       requiredDuringInsert: false,
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('REFERENCES customers (id)'));
+  static const VerificationMeta _bankAccountIdMeta =
+      const VerificationMeta('bankAccountId');
+  @override
+  late final GeneratedColumn<String> bankAccountId = GeneratedColumn<String>(
+      'bank_account_id', aliasedName, true,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES bank_accounts (id) ON DELETE RESTRICT'));
   static const VerificationMeta _totalMeta = const VerificationMeta('total');
   @override
   late final GeneratedColumn<double> total = GeneratedColumn<double>(
@@ -2718,6 +4116,7 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
         id,
         receiptId,
         customerId,
+        bankAccountId,
         total,
         discount,
         amountReceived,
@@ -2753,6 +4152,12 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
           _customerIdMeta,
           customerId.isAcceptableOrUnknown(
               data['customer_id']!, _customerIdMeta));
+    }
+    if (data.containsKey('bank_account_id')) {
+      context.handle(
+          _bankAccountIdMeta,
+          bankAccountId.isAcceptableOrUnknown(
+              data['bank_account_id']!, _bankAccountIdMeta));
     }
     if (data.containsKey('total')) {
       context.handle(
@@ -2825,6 +4230,8 @@ class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
           .read(DriftSqlType.string, data['${effectivePrefix}receipt_id']),
       customerId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}customer_id']),
+      bankAccountId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}bank_account_id']),
       total: attachedDatabase.typeMapping
           .read(DriftSqlType.double, data['${effectivePrefix}total'])!,
       discount: attachedDatabase.typeMapping
@@ -2858,6 +4265,7 @@ class Sale extends DataClass implements Insertable<Sale> {
   final String id;
   final String? receiptId;
   final String? customerId;
+  final String? bankAccountId;
   final double total;
   final double discount;
   final double amountReceived;
@@ -2878,6 +4286,7 @@ class Sale extends DataClass implements Insertable<Sale> {
       {required this.id,
       this.receiptId,
       this.customerId,
+      this.bankAccountId,
       required this.total,
       required this.discount,
       required this.amountReceived,
@@ -2897,6 +4306,9 @@ class Sale extends DataClass implements Insertable<Sale> {
     }
     if (!nullToAbsent || customerId != null) {
       map['customer_id'] = Variable<String>(customerId);
+    }
+    if (!nullToAbsent || bankAccountId != null) {
+      map['bank_account_id'] = Variable<String>(bankAccountId);
     }
     map['total'] = Variable<double>(total);
     map['discount'] = Variable<double>(discount);
@@ -2924,6 +4336,9 @@ class Sale extends DataClass implements Insertable<Sale> {
       customerId: customerId == null && nullToAbsent
           ? const Value.absent()
           : Value(customerId),
+      bankAccountId: bankAccountId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bankAccountId),
       total: Value(total),
       discount: Value(discount),
       amountReceived: Value(amountReceived),
@@ -2947,6 +4362,7 @@ class Sale extends DataClass implements Insertable<Sale> {
       id: serializer.fromJson<String>(json['id']),
       receiptId: serializer.fromJson<String?>(json['receiptId']),
       customerId: serializer.fromJson<String?>(json['customerId']),
+      bankAccountId: serializer.fromJson<String?>(json['bankAccountId']),
       total: serializer.fromJson<double>(json['total']),
       discount: serializer.fromJson<double>(json['discount']),
       amountReceived: serializer.fromJson<double>(json['amountReceived']),
@@ -2966,6 +4382,7 @@ class Sale extends DataClass implements Insertable<Sale> {
       'id': serializer.toJson<String>(id),
       'receiptId': serializer.toJson<String?>(receiptId),
       'customerId': serializer.toJson<String?>(customerId),
+      'bankAccountId': serializer.toJson<String?>(bankAccountId),
       'total': serializer.toJson<double>(total),
       'discount': serializer.toJson<double>(discount),
       'amountReceived': serializer.toJson<double>(amountReceived),
@@ -2983,6 +4400,7 @@ class Sale extends DataClass implements Insertable<Sale> {
           {String? id,
           Value<String?> receiptId = const Value.absent(),
           Value<String?> customerId = const Value.absent(),
+          Value<String?> bankAccountId = const Value.absent(),
           double? total,
           double? discount,
           double? amountReceived,
@@ -2997,6 +4415,8 @@ class Sale extends DataClass implements Insertable<Sale> {
         id: id ?? this.id,
         receiptId: receiptId.present ? receiptId.value : this.receiptId,
         customerId: customerId.present ? customerId.value : this.customerId,
+        bankAccountId:
+            bankAccountId.present ? bankAccountId.value : this.bankAccountId,
         total: total ?? this.total,
         discount: discount ?? this.discount,
         amountReceived: amountReceived ?? this.amountReceived,
@@ -3014,6 +4434,9 @@ class Sale extends DataClass implements Insertable<Sale> {
       receiptId: data.receiptId.present ? data.receiptId.value : this.receiptId,
       customerId:
           data.customerId.present ? data.customerId.value : this.customerId,
+      bankAccountId: data.bankAccountId.present
+          ? data.bankAccountId.value
+          : this.bankAccountId,
       total: data.total.present ? data.total.value : this.total,
       discount: data.discount.present ? data.discount.value : this.discount,
       amountReceived: data.amountReceived.present
@@ -3039,6 +4462,7 @@ class Sale extends DataClass implements Insertable<Sale> {
           ..write('id: $id, ')
           ..write('receiptId: $receiptId, ')
           ..write('customerId: $customerId, ')
+          ..write('bankAccountId: $bankAccountId, ')
           ..write('total: $total, ')
           ..write('discount: $discount, ')
           ..write('amountReceived: $amountReceived, ')
@@ -3058,6 +4482,7 @@ class Sale extends DataClass implements Insertable<Sale> {
       id,
       receiptId,
       customerId,
+      bankAccountId,
       total,
       discount,
       amountReceived,
@@ -3075,6 +4500,7 @@ class Sale extends DataClass implements Insertable<Sale> {
           other.id == this.id &&
           other.receiptId == this.receiptId &&
           other.customerId == this.customerId &&
+          other.bankAccountId == this.bankAccountId &&
           other.total == this.total &&
           other.discount == this.discount &&
           other.amountReceived == this.amountReceived &&
@@ -3091,6 +4517,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
   final Value<String> id;
   final Value<String?> receiptId;
   final Value<String?> customerId;
+  final Value<String?> bankAccountId;
   final Value<double> total;
   final Value<double> discount;
   final Value<double> amountReceived;
@@ -3106,6 +4533,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     this.id = const Value.absent(),
     this.receiptId = const Value.absent(),
     this.customerId = const Value.absent(),
+    this.bankAccountId = const Value.absent(),
     this.total = const Value.absent(),
     this.discount = const Value.absent(),
     this.amountReceived = const Value.absent(),
@@ -3122,6 +4550,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     required String id,
     this.receiptId = const Value.absent(),
     this.customerId = const Value.absent(),
+    this.bankAccountId = const Value.absent(),
     required double total,
     this.discount = const Value.absent(),
     this.amountReceived = const Value.absent(),
@@ -3143,6 +4572,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     Expression<String>? id,
     Expression<String>? receiptId,
     Expression<String>? customerId,
+    Expression<String>? bankAccountId,
     Expression<double>? total,
     Expression<double>? discount,
     Expression<double>? amountReceived,
@@ -3159,6 +4589,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
       if (id != null) 'id': id,
       if (receiptId != null) 'receipt_id': receiptId,
       if (customerId != null) 'customer_id': customerId,
+      if (bankAccountId != null) 'bank_account_id': bankAccountId,
       if (total != null) 'total': total,
       if (discount != null) 'discount': discount,
       if (amountReceived != null) 'amount_received': amountReceived,
@@ -3177,6 +4608,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
       {Value<String>? id,
       Value<String?>? receiptId,
       Value<String?>? customerId,
+      Value<String?>? bankAccountId,
       Value<double>? total,
       Value<double>? discount,
       Value<double>? amountReceived,
@@ -3192,6 +4624,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
       id: id ?? this.id,
       receiptId: receiptId ?? this.receiptId,
       customerId: customerId ?? this.customerId,
+      bankAccountId: bankAccountId ?? this.bankAccountId,
       total: total ?? this.total,
       discount: discount ?? this.discount,
       amountReceived: amountReceived ?? this.amountReceived,
@@ -3217,6 +4650,9 @@ class SalesCompanion extends UpdateCompanion<Sale> {
     }
     if (customerId.present) {
       map['customer_id'] = Variable<String>(customerId.value);
+    }
+    if (bankAccountId.present) {
+      map['bank_account_id'] = Variable<String>(bankAccountId.value);
     }
     if (total.present) {
       map['total'] = Variable<double>(total.value);
@@ -3260,6 +4696,7 @@ class SalesCompanion extends UpdateCompanion<Sale> {
           ..write('id: $id, ')
           ..write('receiptId: $receiptId, ')
           ..write('customerId: $customerId, ')
+          ..write('bankAccountId: $bankAccountId, ')
           ..write('total: $total, ')
           ..write('discount: $discount, ')
           ..write('amountReceived: $amountReceived, ')
@@ -3304,6 +4741,15 @@ class $SaleItemsTable extends SaleItems
       requiredDuringInsert: true,
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('REFERENCES products (id)'));
+  static const VerificationMeta _variantIdMeta =
+      const VerificationMeta('variantId');
+  @override
+  late final GeneratedColumn<String> variantId = GeneratedColumn<String>(
+      'variant_id', aliasedName, true,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES product_variants (id)'));
   static const VerificationMeta _quantityMeta =
       const VerificationMeta('quantity');
   @override
@@ -3323,7 +4769,7 @@ class $SaleItemsTable extends SaleItems
       type: DriftSqlType.double, requiredDuringInsert: true);
   @override
   List<GeneratedColumn> get $columns =>
-      [id, saleId, productId, quantity, unitPrice, total];
+      [id, saleId, productId, variantId, quantity, unitPrice, total];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -3350,6 +4796,10 @@ class $SaleItemsTable extends SaleItems
           productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta));
     } else if (isInserting) {
       context.missing(_productIdMeta);
+    }
+    if (data.containsKey('variant_id')) {
+      context.handle(_variantIdMeta,
+          variantId.isAcceptableOrUnknown(data['variant_id']!, _variantIdMeta));
     }
     if (data.containsKey('quantity')) {
       context.handle(_quantityMeta,
@@ -3384,6 +4834,8 @@ class $SaleItemsTable extends SaleItems
           .read(DriftSqlType.string, data['${effectivePrefix}sale_id'])!,
       productId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}product_id'])!,
+      variantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}variant_id']),
       quantity: attachedDatabase.typeMapping
           .read(DriftSqlType.double, data['${effectivePrefix}quantity'])!,
       unitPrice: attachedDatabase.typeMapping
@@ -3403,6 +4855,7 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
   final String id;
   final String saleId;
   final String productId;
+  final String? variantId;
   final double quantity;
   final double unitPrice;
   final double total;
@@ -3410,6 +4863,7 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
       {required this.id,
       required this.saleId,
       required this.productId,
+      this.variantId,
       required this.quantity,
       required this.unitPrice,
       required this.total});
@@ -3419,6 +4873,9 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
     map['id'] = Variable<String>(id);
     map['sale_id'] = Variable<String>(saleId);
     map['product_id'] = Variable<String>(productId);
+    if (!nullToAbsent || variantId != null) {
+      map['variant_id'] = Variable<String>(variantId);
+    }
     map['quantity'] = Variable<double>(quantity);
     map['unit_price'] = Variable<double>(unitPrice);
     map['total'] = Variable<double>(total);
@@ -3430,6 +4887,9 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
       id: Value(id),
       saleId: Value(saleId),
       productId: Value(productId),
+      variantId: variantId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(variantId),
       quantity: Value(quantity),
       unitPrice: Value(unitPrice),
       total: Value(total),
@@ -3443,6 +4903,7 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
       id: serializer.fromJson<String>(json['id']),
       saleId: serializer.fromJson<String>(json['saleId']),
       productId: serializer.fromJson<String>(json['productId']),
+      variantId: serializer.fromJson<String?>(json['variantId']),
       quantity: serializer.fromJson<double>(json['quantity']),
       unitPrice: serializer.fromJson<double>(json['unitPrice']),
       total: serializer.fromJson<double>(json['total']),
@@ -3455,6 +4916,7 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
       'id': serializer.toJson<String>(id),
       'saleId': serializer.toJson<String>(saleId),
       'productId': serializer.toJson<String>(productId),
+      'variantId': serializer.toJson<String?>(variantId),
       'quantity': serializer.toJson<double>(quantity),
       'unitPrice': serializer.toJson<double>(unitPrice),
       'total': serializer.toJson<double>(total),
@@ -3465,6 +4927,7 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
           {String? id,
           String? saleId,
           String? productId,
+          Value<String?> variantId = const Value.absent(),
           double? quantity,
           double? unitPrice,
           double? total}) =>
@@ -3472,6 +4935,7 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
         id: id ?? this.id,
         saleId: saleId ?? this.saleId,
         productId: productId ?? this.productId,
+        variantId: variantId.present ? variantId.value : this.variantId,
         quantity: quantity ?? this.quantity,
         unitPrice: unitPrice ?? this.unitPrice,
         total: total ?? this.total,
@@ -3481,6 +4945,7 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
       id: data.id.present ? data.id.value : this.id,
       saleId: data.saleId.present ? data.saleId.value : this.saleId,
       productId: data.productId.present ? data.productId.value : this.productId,
+      variantId: data.variantId.present ? data.variantId.value : this.variantId,
       quantity: data.quantity.present ? data.quantity.value : this.quantity,
       unitPrice: data.unitPrice.present ? data.unitPrice.value : this.unitPrice,
       total: data.total.present ? data.total.value : this.total,
@@ -3493,6 +4958,7 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
           ..write('id: $id, ')
           ..write('saleId: $saleId, ')
           ..write('productId: $productId, ')
+          ..write('variantId: $variantId, ')
           ..write('quantity: $quantity, ')
           ..write('unitPrice: $unitPrice, ')
           ..write('total: $total')
@@ -3502,7 +4968,7 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
 
   @override
   int get hashCode =>
-      Object.hash(id, saleId, productId, quantity, unitPrice, total);
+      Object.hash(id, saleId, productId, variantId, quantity, unitPrice, total);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3510,6 +4976,7 @@ class SaleItem extends DataClass implements Insertable<SaleItem> {
           other.id == this.id &&
           other.saleId == this.saleId &&
           other.productId == this.productId &&
+          other.variantId == this.variantId &&
           other.quantity == this.quantity &&
           other.unitPrice == this.unitPrice &&
           other.total == this.total);
@@ -3519,6 +4986,7 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
   final Value<String> id;
   final Value<String> saleId;
   final Value<String> productId;
+  final Value<String?> variantId;
   final Value<double> quantity;
   final Value<double> unitPrice;
   final Value<double> total;
@@ -3527,6 +4995,7 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
     this.id = const Value.absent(),
     this.saleId = const Value.absent(),
     this.productId = const Value.absent(),
+    this.variantId = const Value.absent(),
     this.quantity = const Value.absent(),
     this.unitPrice = const Value.absent(),
     this.total = const Value.absent(),
@@ -3536,6 +5005,7 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
     required String id,
     required String saleId,
     required String productId,
+    this.variantId = const Value.absent(),
     required double quantity,
     required double unitPrice,
     required double total,
@@ -3550,6 +5020,7 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
     Expression<String>? id,
     Expression<String>? saleId,
     Expression<String>? productId,
+    Expression<String>? variantId,
     Expression<double>? quantity,
     Expression<double>? unitPrice,
     Expression<double>? total,
@@ -3559,6 +5030,7 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
       if (id != null) 'id': id,
       if (saleId != null) 'sale_id': saleId,
       if (productId != null) 'product_id': productId,
+      if (variantId != null) 'variant_id': variantId,
       if (quantity != null) 'quantity': quantity,
       if (unitPrice != null) 'unit_price': unitPrice,
       if (total != null) 'total': total,
@@ -3570,6 +5042,7 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
       {Value<String>? id,
       Value<String>? saleId,
       Value<String>? productId,
+      Value<String?>? variantId,
       Value<double>? quantity,
       Value<double>? unitPrice,
       Value<double>? total,
@@ -3578,6 +5051,7 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
       id: id ?? this.id,
       saleId: saleId ?? this.saleId,
       productId: productId ?? this.productId,
+      variantId: variantId ?? this.variantId,
       quantity: quantity ?? this.quantity,
       unitPrice: unitPrice ?? this.unitPrice,
       total: total ?? this.total,
@@ -3596,6 +5070,9 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
     }
     if (productId.present) {
       map['product_id'] = Variable<String>(productId.value);
+    }
+    if (variantId.present) {
+      map['variant_id'] = Variable<String>(variantId.value);
     }
     if (quantity.present) {
       map['quantity'] = Variable<double>(quantity.value);
@@ -3618,6 +5095,7 @@ class SaleItemsCompanion extends UpdateCompanion<SaleItem> {
           ..write('id: $id, ')
           ..write('saleId: $saleId, ')
           ..write('productId: $productId, ')
+          ..write('variantId: $variantId, ')
           ..write('quantity: $quantity, ')
           ..write('unitPrice: $unitPrice, ')
           ..write('total: $total, ')
@@ -3647,6 +5125,15 @@ class $PurchasesTable extends Purchases
       requiredDuringInsert: true,
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('REFERENCES suppliers (id)'));
+  static const VerificationMeta _bankAccountIdMeta =
+      const VerificationMeta('bankAccountId');
+  @override
+  late final GeneratedColumn<String> bankAccountId = GeneratedColumn<String>(
+      'bank_account_id', aliasedName, true,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES bank_accounts (id) ON DELETE RESTRICT'));
   static const VerificationMeta _receiptIdMeta =
       const VerificationMeta('receiptId');
   @override
@@ -3711,6 +5198,7 @@ class $PurchasesTable extends Purchases
   List<GeneratedColumn> get $columns => [
         id,
         supplierId,
+        bankAccountId,
         receiptId,
         total,
         discount,
@@ -3743,6 +5231,12 @@ class $PurchasesTable extends Purchases
               data['supplier_id']!, _supplierIdMeta));
     } else if (isInserting) {
       context.missing(_supplierIdMeta);
+    }
+    if (data.containsKey('bank_account_id')) {
+      context.handle(
+          _bankAccountIdMeta,
+          bankAccountId.isAcceptableOrUnknown(
+              data['bank_account_id']!, _bankAccountIdMeta));
     }
     if (data.containsKey('receipt_id')) {
       context.handle(_receiptIdMeta,
@@ -3807,6 +5301,8 @@ class $PurchasesTable extends Purchases
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       supplierId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}supplier_id'])!,
+      bankAccountId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}bank_account_id']),
       receiptId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}receipt_id']),
       total: attachedDatabase.typeMapping
@@ -3837,6 +5333,7 @@ class $PurchasesTable extends Purchases
 class Purchase extends DataClass implements Insertable<Purchase> {
   final String id;
   final String supplierId;
+  final String? bankAccountId;
   final String? receiptId;
   final double total;
   final double discount;
@@ -3856,6 +5353,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
   const Purchase(
       {required this.id,
       required this.supplierId,
+      this.bankAccountId,
       this.receiptId,
       required this.total,
       required this.discount,
@@ -3870,6 +5368,9 @@ class Purchase extends DataClass implements Insertable<Purchase> {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['supplier_id'] = Variable<String>(supplierId);
+    if (!nullToAbsent || bankAccountId != null) {
+      map['bank_account_id'] = Variable<String>(bankAccountId);
+    }
     if (!nullToAbsent || receiptId != null) {
       map['receipt_id'] = Variable<String>(receiptId);
     }
@@ -3890,6 +5391,9 @@ class Purchase extends DataClass implements Insertable<Purchase> {
     return PurchasesCompanion(
       id: Value(id),
       supplierId: Value(supplierId),
+      bankAccountId: bankAccountId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bankAccountId),
       receiptId: receiptId == null && nullToAbsent
           ? const Value.absent()
           : Value(receiptId),
@@ -3911,6 +5415,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
     return Purchase(
       id: serializer.fromJson<String>(json['id']),
       supplierId: serializer.fromJson<String>(json['supplierId']),
+      bankAccountId: serializer.fromJson<String?>(json['bankAccountId']),
       receiptId: serializer.fromJson<String?>(json['receiptId']),
       total: serializer.fromJson<double>(json['total']),
       discount: serializer.fromJson<double>(json['discount']),
@@ -3928,6 +5433,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'supplierId': serializer.toJson<String>(supplierId),
+      'bankAccountId': serializer.toJson<String?>(bankAccountId),
       'receiptId': serializer.toJson<String?>(receiptId),
       'total': serializer.toJson<double>(total),
       'discount': serializer.toJson<double>(discount),
@@ -3943,6 +5449,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
   Purchase copyWith(
           {String? id,
           String? supplierId,
+          Value<String?> bankAccountId = const Value.absent(),
           Value<String?> receiptId = const Value.absent(),
           double? total,
           double? discount,
@@ -3955,6 +5462,8 @@ class Purchase extends DataClass implements Insertable<Purchase> {
       Purchase(
         id: id ?? this.id,
         supplierId: supplierId ?? this.supplierId,
+        bankAccountId:
+            bankAccountId.present ? bankAccountId.value : this.bankAccountId,
         receiptId: receiptId.present ? receiptId.value : this.receiptId,
         total: total ?? this.total,
         discount: discount ?? this.discount,
@@ -3970,6 +5479,9 @@ class Purchase extends DataClass implements Insertable<Purchase> {
       id: data.id.present ? data.id.value : this.id,
       supplierId:
           data.supplierId.present ? data.supplierId.value : this.supplierId,
+      bankAccountId: data.bankAccountId.present
+          ? data.bankAccountId.value
+          : this.bankAccountId,
       receiptId: data.receiptId.present ? data.receiptId.value : this.receiptId,
       total: data.total.present ? data.total.value : this.total,
       discount: data.discount.present ? data.discount.value : this.discount,
@@ -3992,6 +5504,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
     return (StringBuffer('Purchase(')
           ..write('id: $id, ')
           ..write('supplierId: $supplierId, ')
+          ..write('bankAccountId: $bankAccountId, ')
           ..write('receiptId: $receiptId, ')
           ..write('total: $total, ')
           ..write('discount: $discount, ')
@@ -4006,14 +5519,26 @@ class Purchase extends DataClass implements Insertable<Purchase> {
   }
 
   @override
-  int get hashCode => Object.hash(id, supplierId, receiptId, total, discount,
-      amountPaid, paymentMethod, paymentStatus, notes, isVoided, createdAt);
+  int get hashCode => Object.hash(
+      id,
+      supplierId,
+      bankAccountId,
+      receiptId,
+      total,
+      discount,
+      amountPaid,
+      paymentMethod,
+      paymentStatus,
+      notes,
+      isVoided,
+      createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Purchase &&
           other.id == this.id &&
           other.supplierId == this.supplierId &&
+          other.bankAccountId == this.bankAccountId &&
           other.receiptId == this.receiptId &&
           other.total == this.total &&
           other.discount == this.discount &&
@@ -4028,6 +5553,7 @@ class Purchase extends DataClass implements Insertable<Purchase> {
 class PurchasesCompanion extends UpdateCompanion<Purchase> {
   final Value<String> id;
   final Value<String> supplierId;
+  final Value<String?> bankAccountId;
   final Value<String?> receiptId;
   final Value<double> total;
   final Value<double> discount;
@@ -4041,6 +5567,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
   const PurchasesCompanion({
     this.id = const Value.absent(),
     this.supplierId = const Value.absent(),
+    this.bankAccountId = const Value.absent(),
     this.receiptId = const Value.absent(),
     this.total = const Value.absent(),
     this.discount = const Value.absent(),
@@ -4055,6 +5582,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
   PurchasesCompanion.insert({
     required String id,
     required String supplierId,
+    this.bankAccountId = const Value.absent(),
     this.receiptId = const Value.absent(),
     required double total,
     this.discount = const Value.absent(),
@@ -4074,6 +5602,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
   static Insertable<Purchase> custom({
     Expression<String>? id,
     Expression<String>? supplierId,
+    Expression<String>? bankAccountId,
     Expression<String>? receiptId,
     Expression<double>? total,
     Expression<double>? discount,
@@ -4088,6 +5617,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (supplierId != null) 'supplier_id': supplierId,
+      if (bankAccountId != null) 'bank_account_id': bankAccountId,
       if (receiptId != null) 'receipt_id': receiptId,
       if (total != null) 'total': total,
       if (discount != null) 'discount': discount,
@@ -4104,6 +5634,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
   PurchasesCompanion copyWith(
       {Value<String>? id,
       Value<String>? supplierId,
+      Value<String?>? bankAccountId,
       Value<String?>? receiptId,
       Value<double>? total,
       Value<double>? discount,
@@ -4117,6 +5648,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
     return PurchasesCompanion(
       id: id ?? this.id,
       supplierId: supplierId ?? this.supplierId,
+      bankAccountId: bankAccountId ?? this.bankAccountId,
       receiptId: receiptId ?? this.receiptId,
       total: total ?? this.total,
       discount: discount ?? this.discount,
@@ -4138,6 +5670,9 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
     }
     if (supplierId.present) {
       map['supplier_id'] = Variable<String>(supplierId.value);
+    }
+    if (bankAccountId.present) {
+      map['bank_account_id'] = Variable<String>(bankAccountId.value);
     }
     if (receiptId.present) {
       map['receipt_id'] = Variable<String>(receiptId.value);
@@ -4177,6 +5712,7 @@ class PurchasesCompanion extends UpdateCompanion<Purchase> {
     return (StringBuffer('PurchasesCompanion(')
           ..write('id: $id, ')
           ..write('supplierId: $supplierId, ')
+          ..write('bankAccountId: $bankAccountId, ')
           ..write('receiptId: $receiptId, ')
           ..write('total: $total, ')
           ..write('discount: $discount, ')
@@ -4221,6 +5757,15 @@ class $PurchaseItemsTable extends PurchaseItems
       requiredDuringInsert: true,
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('REFERENCES products (id)'));
+  static const VerificationMeta _variantIdMeta =
+      const VerificationMeta('variantId');
+  @override
+  late final GeneratedColumn<String> variantId = GeneratedColumn<String>(
+      'variant_id', aliasedName, true,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES product_variants (id)'));
   static const VerificationMeta _quantityMeta =
       const VerificationMeta('quantity');
   @override
@@ -4240,7 +5785,7 @@ class $PurchaseItemsTable extends PurchaseItems
       type: DriftSqlType.double, requiredDuringInsert: true);
   @override
   List<GeneratedColumn> get $columns =>
-      [id, purchaseId, productId, quantity, unitPrice, total];
+      [id, purchaseId, productId, variantId, quantity, unitPrice, total];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -4269,6 +5814,10 @@ class $PurchaseItemsTable extends PurchaseItems
           productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta));
     } else if (isInserting) {
       context.missing(_productIdMeta);
+    }
+    if (data.containsKey('variant_id')) {
+      context.handle(_variantIdMeta,
+          variantId.isAcceptableOrUnknown(data['variant_id']!, _variantIdMeta));
     }
     if (data.containsKey('quantity')) {
       context.handle(_quantityMeta,
@@ -4303,6 +5852,8 @@ class $PurchaseItemsTable extends PurchaseItems
           .read(DriftSqlType.string, data['${effectivePrefix}purchase_id'])!,
       productId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}product_id'])!,
+      variantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}variant_id']),
       quantity: attachedDatabase.typeMapping
           .read(DriftSqlType.double, data['${effectivePrefix}quantity'])!,
       unitPrice: attachedDatabase.typeMapping
@@ -4322,6 +5873,7 @@ class PurchaseItem extends DataClass implements Insertable<PurchaseItem> {
   final String id;
   final String purchaseId;
   final String productId;
+  final String? variantId;
   final double quantity;
   final double unitPrice;
   final double total;
@@ -4329,6 +5881,7 @@ class PurchaseItem extends DataClass implements Insertable<PurchaseItem> {
       {required this.id,
       required this.purchaseId,
       required this.productId,
+      this.variantId,
       required this.quantity,
       required this.unitPrice,
       required this.total});
@@ -4338,6 +5891,9 @@ class PurchaseItem extends DataClass implements Insertable<PurchaseItem> {
     map['id'] = Variable<String>(id);
     map['purchase_id'] = Variable<String>(purchaseId);
     map['product_id'] = Variable<String>(productId);
+    if (!nullToAbsent || variantId != null) {
+      map['variant_id'] = Variable<String>(variantId);
+    }
     map['quantity'] = Variable<double>(quantity);
     map['unit_price'] = Variable<double>(unitPrice);
     map['total'] = Variable<double>(total);
@@ -4349,6 +5905,9 @@ class PurchaseItem extends DataClass implements Insertable<PurchaseItem> {
       id: Value(id),
       purchaseId: Value(purchaseId),
       productId: Value(productId),
+      variantId: variantId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(variantId),
       quantity: Value(quantity),
       unitPrice: Value(unitPrice),
       total: Value(total),
@@ -4362,6 +5921,7 @@ class PurchaseItem extends DataClass implements Insertable<PurchaseItem> {
       id: serializer.fromJson<String>(json['id']),
       purchaseId: serializer.fromJson<String>(json['purchaseId']),
       productId: serializer.fromJson<String>(json['productId']),
+      variantId: serializer.fromJson<String?>(json['variantId']),
       quantity: serializer.fromJson<double>(json['quantity']),
       unitPrice: serializer.fromJson<double>(json['unitPrice']),
       total: serializer.fromJson<double>(json['total']),
@@ -4374,6 +5934,7 @@ class PurchaseItem extends DataClass implements Insertable<PurchaseItem> {
       'id': serializer.toJson<String>(id),
       'purchaseId': serializer.toJson<String>(purchaseId),
       'productId': serializer.toJson<String>(productId),
+      'variantId': serializer.toJson<String?>(variantId),
       'quantity': serializer.toJson<double>(quantity),
       'unitPrice': serializer.toJson<double>(unitPrice),
       'total': serializer.toJson<double>(total),
@@ -4384,6 +5945,7 @@ class PurchaseItem extends DataClass implements Insertable<PurchaseItem> {
           {String? id,
           String? purchaseId,
           String? productId,
+          Value<String?> variantId = const Value.absent(),
           double? quantity,
           double? unitPrice,
           double? total}) =>
@@ -4391,6 +5953,7 @@ class PurchaseItem extends DataClass implements Insertable<PurchaseItem> {
         id: id ?? this.id,
         purchaseId: purchaseId ?? this.purchaseId,
         productId: productId ?? this.productId,
+        variantId: variantId.present ? variantId.value : this.variantId,
         quantity: quantity ?? this.quantity,
         unitPrice: unitPrice ?? this.unitPrice,
         total: total ?? this.total,
@@ -4401,6 +5964,7 @@ class PurchaseItem extends DataClass implements Insertable<PurchaseItem> {
       purchaseId:
           data.purchaseId.present ? data.purchaseId.value : this.purchaseId,
       productId: data.productId.present ? data.productId.value : this.productId,
+      variantId: data.variantId.present ? data.variantId.value : this.variantId,
       quantity: data.quantity.present ? data.quantity.value : this.quantity,
       unitPrice: data.unitPrice.present ? data.unitPrice.value : this.unitPrice,
       total: data.total.present ? data.total.value : this.total,
@@ -4413,6 +5977,7 @@ class PurchaseItem extends DataClass implements Insertable<PurchaseItem> {
           ..write('id: $id, ')
           ..write('purchaseId: $purchaseId, ')
           ..write('productId: $productId, ')
+          ..write('variantId: $variantId, ')
           ..write('quantity: $quantity, ')
           ..write('unitPrice: $unitPrice, ')
           ..write('total: $total')
@@ -4421,8 +5986,8 @@ class PurchaseItem extends DataClass implements Insertable<PurchaseItem> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, purchaseId, productId, quantity, unitPrice, total);
+  int get hashCode => Object.hash(
+      id, purchaseId, productId, variantId, quantity, unitPrice, total);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4430,6 +5995,7 @@ class PurchaseItem extends DataClass implements Insertable<PurchaseItem> {
           other.id == this.id &&
           other.purchaseId == this.purchaseId &&
           other.productId == this.productId &&
+          other.variantId == this.variantId &&
           other.quantity == this.quantity &&
           other.unitPrice == this.unitPrice &&
           other.total == this.total);
@@ -4439,6 +6005,7 @@ class PurchaseItemsCompanion extends UpdateCompanion<PurchaseItem> {
   final Value<String> id;
   final Value<String> purchaseId;
   final Value<String> productId;
+  final Value<String?> variantId;
   final Value<double> quantity;
   final Value<double> unitPrice;
   final Value<double> total;
@@ -4447,6 +6014,7 @@ class PurchaseItemsCompanion extends UpdateCompanion<PurchaseItem> {
     this.id = const Value.absent(),
     this.purchaseId = const Value.absent(),
     this.productId = const Value.absent(),
+    this.variantId = const Value.absent(),
     this.quantity = const Value.absent(),
     this.unitPrice = const Value.absent(),
     this.total = const Value.absent(),
@@ -4456,6 +6024,7 @@ class PurchaseItemsCompanion extends UpdateCompanion<PurchaseItem> {
     required String id,
     required String purchaseId,
     required String productId,
+    this.variantId = const Value.absent(),
     required double quantity,
     required double unitPrice,
     required double total,
@@ -4470,6 +6039,7 @@ class PurchaseItemsCompanion extends UpdateCompanion<PurchaseItem> {
     Expression<String>? id,
     Expression<String>? purchaseId,
     Expression<String>? productId,
+    Expression<String>? variantId,
     Expression<double>? quantity,
     Expression<double>? unitPrice,
     Expression<double>? total,
@@ -4479,6 +6049,7 @@ class PurchaseItemsCompanion extends UpdateCompanion<PurchaseItem> {
       if (id != null) 'id': id,
       if (purchaseId != null) 'purchase_id': purchaseId,
       if (productId != null) 'product_id': productId,
+      if (variantId != null) 'variant_id': variantId,
       if (quantity != null) 'quantity': quantity,
       if (unitPrice != null) 'unit_price': unitPrice,
       if (total != null) 'total': total,
@@ -4490,6 +6061,7 @@ class PurchaseItemsCompanion extends UpdateCompanion<PurchaseItem> {
       {Value<String>? id,
       Value<String>? purchaseId,
       Value<String>? productId,
+      Value<String?>? variantId,
       Value<double>? quantity,
       Value<double>? unitPrice,
       Value<double>? total,
@@ -4498,6 +6070,7 @@ class PurchaseItemsCompanion extends UpdateCompanion<PurchaseItem> {
       id: id ?? this.id,
       purchaseId: purchaseId ?? this.purchaseId,
       productId: productId ?? this.productId,
+      variantId: variantId ?? this.variantId,
       quantity: quantity ?? this.quantity,
       unitPrice: unitPrice ?? this.unitPrice,
       total: total ?? this.total,
@@ -4516,6 +6089,9 @@ class PurchaseItemsCompanion extends UpdateCompanion<PurchaseItem> {
     }
     if (productId.present) {
       map['product_id'] = Variable<String>(productId.value);
+    }
+    if (variantId.present) {
+      map['variant_id'] = Variable<String>(variantId.value);
     }
     if (quantity.present) {
       map['quantity'] = Variable<double>(quantity.value);
@@ -4538,6 +6114,7 @@ class PurchaseItemsCompanion extends UpdateCompanion<PurchaseItem> {
           ..write('id: $id, ')
           ..write('purchaseId: $purchaseId, ')
           ..write('productId: $productId, ')
+          ..write('variantId: $variantId, ')
           ..write('quantity: $quantity, ')
           ..write('unitPrice: $unitPrice, ')
           ..write('total: $total, ')
@@ -4567,6 +6144,15 @@ class $SupplierPaymentsTable extends SupplierPayments
       requiredDuringInsert: true,
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('REFERENCES suppliers (id)'));
+  static const VerificationMeta _bankAccountIdMeta =
+      const VerificationMeta('bankAccountId');
+  @override
+  late final GeneratedColumn<String> bankAccountId = GeneratedColumn<String>(
+      'bank_account_id', aliasedName, true,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES bank_accounts (id) ON DELETE RESTRICT'));
   static const VerificationMeta _amountMeta = const VerificationMeta('amount');
   @override
   late final GeneratedColumn<double> amount = GeneratedColumn<double>(
@@ -4609,6 +6195,7 @@ class $SupplierPaymentsTable extends SupplierPayments
   List<GeneratedColumn> get $columns => [
         id,
         supplierId,
+        bankAccountId,
         amount,
         paymentMethod,
         reference,
@@ -4638,6 +6225,12 @@ class $SupplierPaymentsTable extends SupplierPayments
               data['supplier_id']!, _supplierIdMeta));
     } else if (isInserting) {
       context.missing(_supplierIdMeta);
+    }
+    if (data.containsKey('bank_account_id')) {
+      context.handle(
+          _bankAccountIdMeta,
+          bankAccountId.isAcceptableOrUnknown(
+              data['bank_account_id']!, _bankAccountIdMeta));
     }
     if (data.containsKey('amount')) {
       context.handle(_amountMeta,
@@ -4684,6 +6277,8 @@ class $SupplierPaymentsTable extends SupplierPayments
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       supplierId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}supplier_id'])!,
+      bankAccountId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}bank_account_id']),
       amount: attachedDatabase.typeMapping
           .read(DriftSqlType.double, data['${effectivePrefix}amount'])!,
       paymentMethod: attachedDatabase.typeMapping
@@ -4708,6 +6303,7 @@ class $SupplierPaymentsTable extends SupplierPayments
 class SupplierPayment extends DataClass implements Insertable<SupplierPayment> {
   final String id;
   final String supplierId;
+  final String? bankAccountId;
   final double amount;
 
   /// Maps to PaymentMethod enum. Conversion handled in DAO/repository layer.
@@ -4719,6 +6315,7 @@ class SupplierPayment extends DataClass implements Insertable<SupplierPayment> {
   const SupplierPayment(
       {required this.id,
       required this.supplierId,
+      this.bankAccountId,
       required this.amount,
       required this.paymentMethod,
       this.reference,
@@ -4730,6 +6327,9 @@ class SupplierPayment extends DataClass implements Insertable<SupplierPayment> {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['supplier_id'] = Variable<String>(supplierId);
+    if (!nullToAbsent || bankAccountId != null) {
+      map['bank_account_id'] = Variable<String>(bankAccountId);
+    }
     map['amount'] = Variable<double>(amount);
     map['payment_method'] = Variable<int>(paymentMethod);
     if (!nullToAbsent || reference != null) {
@@ -4747,6 +6347,9 @@ class SupplierPayment extends DataClass implements Insertable<SupplierPayment> {
     return SupplierPaymentsCompanion(
       id: Value(id),
       supplierId: Value(supplierId),
+      bankAccountId: bankAccountId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bankAccountId),
       amount: Value(amount),
       paymentMethod: Value(paymentMethod),
       reference: reference == null && nullToAbsent
@@ -4765,6 +6368,7 @@ class SupplierPayment extends DataClass implements Insertable<SupplierPayment> {
     return SupplierPayment(
       id: serializer.fromJson<String>(json['id']),
       supplierId: serializer.fromJson<String>(json['supplierId']),
+      bankAccountId: serializer.fromJson<String?>(json['bankAccountId']),
       amount: serializer.fromJson<double>(json['amount']),
       paymentMethod: serializer.fromJson<int>(json['paymentMethod']),
       reference: serializer.fromJson<String?>(json['reference']),
@@ -4779,6 +6383,7 @@ class SupplierPayment extends DataClass implements Insertable<SupplierPayment> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'supplierId': serializer.toJson<String>(supplierId),
+      'bankAccountId': serializer.toJson<String?>(bankAccountId),
       'amount': serializer.toJson<double>(amount),
       'paymentMethod': serializer.toJson<int>(paymentMethod),
       'reference': serializer.toJson<String?>(reference),
@@ -4791,6 +6396,7 @@ class SupplierPayment extends DataClass implements Insertable<SupplierPayment> {
   SupplierPayment copyWith(
           {String? id,
           String? supplierId,
+          Value<String?> bankAccountId = const Value.absent(),
           double? amount,
           int? paymentMethod,
           Value<String?> reference = const Value.absent(),
@@ -4800,6 +6406,8 @@ class SupplierPayment extends DataClass implements Insertable<SupplierPayment> {
       SupplierPayment(
         id: id ?? this.id,
         supplierId: supplierId ?? this.supplierId,
+        bankAccountId:
+            bankAccountId.present ? bankAccountId.value : this.bankAccountId,
         amount: amount ?? this.amount,
         paymentMethod: paymentMethod ?? this.paymentMethod,
         reference: reference.present ? reference.value : this.reference,
@@ -4812,6 +6420,9 @@ class SupplierPayment extends DataClass implements Insertable<SupplierPayment> {
       id: data.id.present ? data.id.value : this.id,
       supplierId:
           data.supplierId.present ? data.supplierId.value : this.supplierId,
+      bankAccountId: data.bankAccountId.present
+          ? data.bankAccountId.value
+          : this.bankAccountId,
       amount: data.amount.present ? data.amount.value : this.amount,
       paymentMethod: data.paymentMethod.present
           ? data.paymentMethod.value
@@ -4828,6 +6439,7 @@ class SupplierPayment extends DataClass implements Insertable<SupplierPayment> {
     return (StringBuffer('SupplierPayment(')
           ..write('id: $id, ')
           ..write('supplierId: $supplierId, ')
+          ..write('bankAccountId: $bankAccountId, ')
           ..write('amount: $amount, ')
           ..write('paymentMethod: $paymentMethod, ')
           ..write('reference: $reference, ')
@@ -4839,14 +6451,15 @@ class SupplierPayment extends DataClass implements Insertable<SupplierPayment> {
   }
 
   @override
-  int get hashCode => Object.hash(id, supplierId, amount, paymentMethod,
-      reference, notes, isVoided, createdAt);
+  int get hashCode => Object.hash(id, supplierId, bankAccountId, amount,
+      paymentMethod, reference, notes, isVoided, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is SupplierPayment &&
           other.id == this.id &&
           other.supplierId == this.supplierId &&
+          other.bankAccountId == this.bankAccountId &&
           other.amount == this.amount &&
           other.paymentMethod == this.paymentMethod &&
           other.reference == this.reference &&
@@ -4858,6 +6471,7 @@ class SupplierPayment extends DataClass implements Insertable<SupplierPayment> {
 class SupplierPaymentsCompanion extends UpdateCompanion<SupplierPayment> {
   final Value<String> id;
   final Value<String> supplierId;
+  final Value<String?> bankAccountId;
   final Value<double> amount;
   final Value<int> paymentMethod;
   final Value<String?> reference;
@@ -4868,6 +6482,7 @@ class SupplierPaymentsCompanion extends UpdateCompanion<SupplierPayment> {
   const SupplierPaymentsCompanion({
     this.id = const Value.absent(),
     this.supplierId = const Value.absent(),
+    this.bankAccountId = const Value.absent(),
     this.amount = const Value.absent(),
     this.paymentMethod = const Value.absent(),
     this.reference = const Value.absent(),
@@ -4879,6 +6494,7 @@ class SupplierPaymentsCompanion extends UpdateCompanion<SupplierPayment> {
   SupplierPaymentsCompanion.insert({
     required String id,
     required String supplierId,
+    this.bankAccountId = const Value.absent(),
     required double amount,
     required int paymentMethod,
     this.reference = const Value.absent(),
@@ -4894,6 +6510,7 @@ class SupplierPaymentsCompanion extends UpdateCompanion<SupplierPayment> {
   static Insertable<SupplierPayment> custom({
     Expression<String>? id,
     Expression<String>? supplierId,
+    Expression<String>? bankAccountId,
     Expression<double>? amount,
     Expression<int>? paymentMethod,
     Expression<String>? reference,
@@ -4905,6 +6522,7 @@ class SupplierPaymentsCompanion extends UpdateCompanion<SupplierPayment> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (supplierId != null) 'supplier_id': supplierId,
+      if (bankAccountId != null) 'bank_account_id': bankAccountId,
       if (amount != null) 'amount': amount,
       if (paymentMethod != null) 'payment_method': paymentMethod,
       if (reference != null) 'reference': reference,
@@ -4918,6 +6536,7 @@ class SupplierPaymentsCompanion extends UpdateCompanion<SupplierPayment> {
   SupplierPaymentsCompanion copyWith(
       {Value<String>? id,
       Value<String>? supplierId,
+      Value<String?>? bankAccountId,
       Value<double>? amount,
       Value<int>? paymentMethod,
       Value<String?>? reference,
@@ -4928,6 +6547,7 @@ class SupplierPaymentsCompanion extends UpdateCompanion<SupplierPayment> {
     return SupplierPaymentsCompanion(
       id: id ?? this.id,
       supplierId: supplierId ?? this.supplierId,
+      bankAccountId: bankAccountId ?? this.bankAccountId,
       amount: amount ?? this.amount,
       paymentMethod: paymentMethod ?? this.paymentMethod,
       reference: reference ?? this.reference,
@@ -4946,6 +6566,9 @@ class SupplierPaymentsCompanion extends UpdateCompanion<SupplierPayment> {
     }
     if (supplierId.present) {
       map['supplier_id'] = Variable<String>(supplierId.value);
+    }
+    if (bankAccountId.present) {
+      map['bank_account_id'] = Variable<String>(bankAccountId.value);
     }
     if (amount.present) {
       map['amount'] = Variable<double>(amount.value);
@@ -4976,6 +6599,7 @@ class SupplierPaymentsCompanion extends UpdateCompanion<SupplierPayment> {
     return (StringBuffer('SupplierPaymentsCompanion(')
           ..write('id: $id, ')
           ..write('supplierId: $supplierId, ')
+          ..write('bankAccountId: $bankAccountId, ')
           ..write('amount: $amount, ')
           ..write('paymentMethod: $paymentMethod, ')
           ..write('reference: $reference, ')
@@ -5016,6 +6640,15 @@ class $CustomerPaymentsTable extends CustomerPayments
       requiredDuringInsert: false,
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('REFERENCES sales (id)'));
+  static const VerificationMeta _bankAccountIdMeta =
+      const VerificationMeta('bankAccountId');
+  @override
+  late final GeneratedColumn<String> bankAccountId = GeneratedColumn<String>(
+      'bank_account_id', aliasedName, true,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES bank_accounts (id) ON DELETE RESTRICT'));
   static const VerificationMeta _amountMeta = const VerificationMeta('amount');
   @override
   late final GeneratedColumn<double> amount = GeneratedColumn<double>(
@@ -5038,6 +6671,16 @@ class $CustomerPaymentsTable extends CustomerPayments
   late final GeneratedColumn<String> notes = GeneratedColumn<String>(
       'notes', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _isVoidedMeta =
+      const VerificationMeta('isVoided');
+  @override
+  late final GeneratedColumn<bool> isVoided = GeneratedColumn<bool>(
+      'is_voided', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_voided" IN (0, 1))'),
+      defaultValue: const Constant(false));
   static const VerificationMeta _createdAtMeta =
       const VerificationMeta('createdAt');
   @override
@@ -5049,10 +6692,12 @@ class $CustomerPaymentsTable extends CustomerPayments
         id,
         customerId,
         saleId,
+        bankAccountId,
         amount,
         paymentMethod,
         reference,
         notes,
+        isVoided,
         createdAt
       ];
   @override
@@ -5082,6 +6727,12 @@ class $CustomerPaymentsTable extends CustomerPayments
       context.handle(_saleIdMeta,
           saleId.isAcceptableOrUnknown(data['sale_id']!, _saleIdMeta));
     }
+    if (data.containsKey('bank_account_id')) {
+      context.handle(
+          _bankAccountIdMeta,
+          bankAccountId.isAcceptableOrUnknown(
+              data['bank_account_id']!, _bankAccountIdMeta));
+    }
     if (data.containsKey('amount')) {
       context.handle(_amountMeta,
           amount.isAcceptableOrUnknown(data['amount']!, _amountMeta));
@@ -5104,6 +6755,10 @@ class $CustomerPaymentsTable extends CustomerPayments
       context.handle(
           _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
     }
+    if (data.containsKey('is_voided')) {
+      context.handle(_isVoidedMeta,
+          isVoided.isAcceptableOrUnknown(data['is_voided']!, _isVoidedMeta));
+    }
     if (data.containsKey('created_at')) {
       context.handle(_createdAtMeta,
           createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
@@ -5125,6 +6780,8 @@ class $CustomerPaymentsTable extends CustomerPayments
           .read(DriftSqlType.string, data['${effectivePrefix}customer_id'])!,
       saleId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}sale_id']),
+      bankAccountId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}bank_account_id']),
       amount: attachedDatabase.typeMapping
           .read(DriftSqlType.double, data['${effectivePrefix}amount'])!,
       paymentMethod: attachedDatabase.typeMapping
@@ -5133,6 +6790,8 @@ class $CustomerPaymentsTable extends CustomerPayments
           .read(DriftSqlType.string, data['${effectivePrefix}reference']),
       notes: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}notes']),
+      isVoided: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_voided'])!,
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
     );
@@ -5148,21 +6807,25 @@ class CustomerPayment extends DataClass implements Insertable<CustomerPayment> {
   final String id;
   final String customerId;
   final String? saleId;
+  final String? bankAccountId;
   final double amount;
 
   /// Maps to PaymentMethod enum. Conversion handled in DAO/repository layer.
   final int paymentMethod;
   final String? reference;
   final String? notes;
+  final bool isVoided;
   final DateTime createdAt;
   const CustomerPayment(
       {required this.id,
       required this.customerId,
       this.saleId,
+      this.bankAccountId,
       required this.amount,
       required this.paymentMethod,
       this.reference,
       this.notes,
+      required this.isVoided,
       required this.createdAt});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5172,6 +6835,9 @@ class CustomerPayment extends DataClass implements Insertable<CustomerPayment> {
     if (!nullToAbsent || saleId != null) {
       map['sale_id'] = Variable<String>(saleId);
     }
+    if (!nullToAbsent || bankAccountId != null) {
+      map['bank_account_id'] = Variable<String>(bankAccountId);
+    }
     map['amount'] = Variable<double>(amount);
     map['payment_method'] = Variable<int>(paymentMethod);
     if (!nullToAbsent || reference != null) {
@@ -5180,6 +6846,7 @@ class CustomerPayment extends DataClass implements Insertable<CustomerPayment> {
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
     }
+    map['is_voided'] = Variable<bool>(isVoided);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -5190,6 +6857,9 @@ class CustomerPayment extends DataClass implements Insertable<CustomerPayment> {
       customerId: Value(customerId),
       saleId:
           saleId == null && nullToAbsent ? const Value.absent() : Value(saleId),
+      bankAccountId: bankAccountId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bankAccountId),
       amount: Value(amount),
       paymentMethod: Value(paymentMethod),
       reference: reference == null && nullToAbsent
@@ -5197,6 +6867,7 @@ class CustomerPayment extends DataClass implements Insertable<CustomerPayment> {
           : Value(reference),
       notes:
           notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      isVoided: Value(isVoided),
       createdAt: Value(createdAt),
     );
   }
@@ -5208,10 +6879,12 @@ class CustomerPayment extends DataClass implements Insertable<CustomerPayment> {
       id: serializer.fromJson<String>(json['id']),
       customerId: serializer.fromJson<String>(json['customerId']),
       saleId: serializer.fromJson<String?>(json['saleId']),
+      bankAccountId: serializer.fromJson<String?>(json['bankAccountId']),
       amount: serializer.fromJson<double>(json['amount']),
       paymentMethod: serializer.fromJson<int>(json['paymentMethod']),
       reference: serializer.fromJson<String?>(json['reference']),
       notes: serializer.fromJson<String?>(json['notes']),
+      isVoided: serializer.fromJson<bool>(json['isVoided']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -5222,10 +6895,12 @@ class CustomerPayment extends DataClass implements Insertable<CustomerPayment> {
       'id': serializer.toJson<String>(id),
       'customerId': serializer.toJson<String>(customerId),
       'saleId': serializer.toJson<String?>(saleId),
+      'bankAccountId': serializer.toJson<String?>(bankAccountId),
       'amount': serializer.toJson<double>(amount),
       'paymentMethod': serializer.toJson<int>(paymentMethod),
       'reference': serializer.toJson<String?>(reference),
       'notes': serializer.toJson<String?>(notes),
+      'isVoided': serializer.toJson<bool>(isVoided),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -5234,19 +6909,24 @@ class CustomerPayment extends DataClass implements Insertable<CustomerPayment> {
           {String? id,
           String? customerId,
           Value<String?> saleId = const Value.absent(),
+          Value<String?> bankAccountId = const Value.absent(),
           double? amount,
           int? paymentMethod,
           Value<String?> reference = const Value.absent(),
           Value<String?> notes = const Value.absent(),
+          bool? isVoided,
           DateTime? createdAt}) =>
       CustomerPayment(
         id: id ?? this.id,
         customerId: customerId ?? this.customerId,
         saleId: saleId.present ? saleId.value : this.saleId,
+        bankAccountId:
+            bankAccountId.present ? bankAccountId.value : this.bankAccountId,
         amount: amount ?? this.amount,
         paymentMethod: paymentMethod ?? this.paymentMethod,
         reference: reference.present ? reference.value : this.reference,
         notes: notes.present ? notes.value : this.notes,
+        isVoided: isVoided ?? this.isVoided,
         createdAt: createdAt ?? this.createdAt,
       );
   CustomerPayment copyWithCompanion(CustomerPaymentsCompanion data) {
@@ -5255,12 +6935,16 @@ class CustomerPayment extends DataClass implements Insertable<CustomerPayment> {
       customerId:
           data.customerId.present ? data.customerId.value : this.customerId,
       saleId: data.saleId.present ? data.saleId.value : this.saleId,
+      bankAccountId: data.bankAccountId.present
+          ? data.bankAccountId.value
+          : this.bankAccountId,
       amount: data.amount.present ? data.amount.value : this.amount,
       paymentMethod: data.paymentMethod.present
           ? data.paymentMethod.value
           : this.paymentMethod,
       reference: data.reference.present ? data.reference.value : this.reference,
       notes: data.notes.present ? data.notes.value : this.notes,
+      isVoided: data.isVoided.present ? data.isVoided.value : this.isVoided,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -5271,18 +6955,20 @@ class CustomerPayment extends DataClass implements Insertable<CustomerPayment> {
           ..write('id: $id, ')
           ..write('customerId: $customerId, ')
           ..write('saleId: $saleId, ')
+          ..write('bankAccountId: $bankAccountId, ')
           ..write('amount: $amount, ')
           ..write('paymentMethod: $paymentMethod, ')
           ..write('reference: $reference, ')
           ..write('notes: $notes, ')
+          ..write('isVoided: $isVoided, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, customerId, saleId, amount, paymentMethod,
-      reference, notes, createdAt);
+  int get hashCode => Object.hash(id, customerId, saleId, bankAccountId, amount,
+      paymentMethod, reference, notes, isVoided, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5290,10 +6976,12 @@ class CustomerPayment extends DataClass implements Insertable<CustomerPayment> {
           other.id == this.id &&
           other.customerId == this.customerId &&
           other.saleId == this.saleId &&
+          other.bankAccountId == this.bankAccountId &&
           other.amount == this.amount &&
           other.paymentMethod == this.paymentMethod &&
           other.reference == this.reference &&
           other.notes == this.notes &&
+          other.isVoided == this.isVoided &&
           other.createdAt == this.createdAt);
 }
 
@@ -5301,20 +6989,24 @@ class CustomerPaymentsCompanion extends UpdateCompanion<CustomerPayment> {
   final Value<String> id;
   final Value<String> customerId;
   final Value<String?> saleId;
+  final Value<String?> bankAccountId;
   final Value<double> amount;
   final Value<int> paymentMethod;
   final Value<String?> reference;
   final Value<String?> notes;
+  final Value<bool> isVoided;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const CustomerPaymentsCompanion({
     this.id = const Value.absent(),
     this.customerId = const Value.absent(),
     this.saleId = const Value.absent(),
+    this.bankAccountId = const Value.absent(),
     this.amount = const Value.absent(),
     this.paymentMethod = const Value.absent(),
     this.reference = const Value.absent(),
     this.notes = const Value.absent(),
+    this.isVoided = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -5322,10 +7014,12 @@ class CustomerPaymentsCompanion extends UpdateCompanion<CustomerPayment> {
     required String id,
     required String customerId,
     this.saleId = const Value.absent(),
+    this.bankAccountId = const Value.absent(),
     required double amount,
     required int paymentMethod,
     this.reference = const Value.absent(),
     this.notes = const Value.absent(),
+    this.isVoided = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   })  : id = Value(id),
@@ -5337,10 +7031,12 @@ class CustomerPaymentsCompanion extends UpdateCompanion<CustomerPayment> {
     Expression<String>? id,
     Expression<String>? customerId,
     Expression<String>? saleId,
+    Expression<String>? bankAccountId,
     Expression<double>? amount,
     Expression<int>? paymentMethod,
     Expression<String>? reference,
     Expression<String>? notes,
+    Expression<bool>? isVoided,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -5348,10 +7044,12 @@ class CustomerPaymentsCompanion extends UpdateCompanion<CustomerPayment> {
       if (id != null) 'id': id,
       if (customerId != null) 'customer_id': customerId,
       if (saleId != null) 'sale_id': saleId,
+      if (bankAccountId != null) 'bank_account_id': bankAccountId,
       if (amount != null) 'amount': amount,
       if (paymentMethod != null) 'payment_method': paymentMethod,
       if (reference != null) 'reference': reference,
       if (notes != null) 'notes': notes,
+      if (isVoided != null) 'is_voided': isVoided,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -5361,20 +7059,24 @@ class CustomerPaymentsCompanion extends UpdateCompanion<CustomerPayment> {
       {Value<String>? id,
       Value<String>? customerId,
       Value<String?>? saleId,
+      Value<String?>? bankAccountId,
       Value<double>? amount,
       Value<int>? paymentMethod,
       Value<String?>? reference,
       Value<String?>? notes,
+      Value<bool>? isVoided,
       Value<DateTime>? createdAt,
       Value<int>? rowid}) {
     return CustomerPaymentsCompanion(
       id: id ?? this.id,
       customerId: customerId ?? this.customerId,
       saleId: saleId ?? this.saleId,
+      bankAccountId: bankAccountId ?? this.bankAccountId,
       amount: amount ?? this.amount,
       paymentMethod: paymentMethod ?? this.paymentMethod,
       reference: reference ?? this.reference,
       notes: notes ?? this.notes,
+      isVoided: isVoided ?? this.isVoided,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -5392,6 +7094,9 @@ class CustomerPaymentsCompanion extends UpdateCompanion<CustomerPayment> {
     if (saleId.present) {
       map['sale_id'] = Variable<String>(saleId.value);
     }
+    if (bankAccountId.present) {
+      map['bank_account_id'] = Variable<String>(bankAccountId.value);
+    }
     if (amount.present) {
       map['amount'] = Variable<double>(amount.value);
     }
@@ -5403,6 +7108,9 @@ class CustomerPaymentsCompanion extends UpdateCompanion<CustomerPayment> {
     }
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
+    }
+    if (isVoided.present) {
+      map['is_voided'] = Variable<bool>(isVoided.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -5419,10 +7127,12 @@ class CustomerPaymentsCompanion extends UpdateCompanion<CustomerPayment> {
           ..write('id: $id, ')
           ..write('customerId: $customerId, ')
           ..write('saleId: $saleId, ')
+          ..write('bankAccountId: $bankAccountId, ')
           ..write('amount: $amount, ')
           ..write('paymentMethod: $paymentMethod, ')
           ..write('reference: $reference, ')
           ..write('notes: $notes, ')
+          ..write('isVoided: $isVoided, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -5457,6 +7167,15 @@ class $ExpensesTable extends Expenses with TableInfo<$ExpensesTable, Expense> {
   late final GeneratedColumn<String> description = GeneratedColumn<String>(
       'description', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _bankAccountIdMeta =
+      const VerificationMeta('bankAccountId');
+  @override
+  late final GeneratedColumn<String> bankAccountId = GeneratedColumn<String>(
+      'bank_account_id', aliasedName, true,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES bank_accounts (id) ON DELETE RESTRICT'));
   static const VerificationMeta _paymentMethodMeta =
       const VerificationMeta('paymentMethod');
   @override
@@ -5491,6 +7210,7 @@ class $ExpensesTable extends Expenses with TableInfo<$ExpensesTable, Expense> {
         category,
         amount,
         description,
+        bankAccountId,
         paymentMethod,
         reference,
         isVoided,
@@ -5531,6 +7251,12 @@ class $ExpensesTable extends Expenses with TableInfo<$ExpensesTable, Expense> {
     } else if (isInserting) {
       context.missing(_descriptionMeta);
     }
+    if (data.containsKey('bank_account_id')) {
+      context.handle(
+          _bankAccountIdMeta,
+          bankAccountId.isAcceptableOrUnknown(
+              data['bank_account_id']!, _bankAccountIdMeta));
+    }
     if (data.containsKey('payment_method')) {
       context.handle(
           _paymentMethodMeta,
@@ -5570,6 +7296,8 @@ class $ExpensesTable extends Expenses with TableInfo<$ExpensesTable, Expense> {
           .read(DriftSqlType.double, data['${effectivePrefix}amount'])!,
       description: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}description'])!,
+      bankAccountId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}bank_account_id']),
       paymentMethod: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}payment_method'])!,
       reference: attachedDatabase.typeMapping
@@ -5594,6 +7322,7 @@ class Expense extends DataClass implements Insertable<Expense> {
   final int category;
   final double amount;
   final String description;
+  final String? bankAccountId;
 
   /// Maps to PaymentMethod enum. Conversion handled in DAO/repository layer.
   final int paymentMethod;
@@ -5605,6 +7334,7 @@ class Expense extends DataClass implements Insertable<Expense> {
       required this.category,
       required this.amount,
       required this.description,
+      this.bankAccountId,
       required this.paymentMethod,
       this.reference,
       required this.isVoided,
@@ -5616,6 +7346,9 @@ class Expense extends DataClass implements Insertable<Expense> {
     map['category'] = Variable<int>(category);
     map['amount'] = Variable<double>(amount);
     map['description'] = Variable<String>(description);
+    if (!nullToAbsent || bankAccountId != null) {
+      map['bank_account_id'] = Variable<String>(bankAccountId);
+    }
     map['payment_method'] = Variable<int>(paymentMethod);
     if (!nullToAbsent || reference != null) {
       map['reference'] = Variable<String>(reference);
@@ -5631,6 +7364,9 @@ class Expense extends DataClass implements Insertable<Expense> {
       category: Value(category),
       amount: Value(amount),
       description: Value(description),
+      bankAccountId: bankAccountId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bankAccountId),
       paymentMethod: Value(paymentMethod),
       reference: reference == null && nullToAbsent
           ? const Value.absent()
@@ -5648,6 +7384,7 @@ class Expense extends DataClass implements Insertable<Expense> {
       category: serializer.fromJson<int>(json['category']),
       amount: serializer.fromJson<double>(json['amount']),
       description: serializer.fromJson<String>(json['description']),
+      bankAccountId: serializer.fromJson<String?>(json['bankAccountId']),
       paymentMethod: serializer.fromJson<int>(json['paymentMethod']),
       reference: serializer.fromJson<String?>(json['reference']),
       isVoided: serializer.fromJson<bool>(json['isVoided']),
@@ -5662,6 +7399,7 @@ class Expense extends DataClass implements Insertable<Expense> {
       'category': serializer.toJson<int>(category),
       'amount': serializer.toJson<double>(amount),
       'description': serializer.toJson<String>(description),
+      'bankAccountId': serializer.toJson<String?>(bankAccountId),
       'paymentMethod': serializer.toJson<int>(paymentMethod),
       'reference': serializer.toJson<String?>(reference),
       'isVoided': serializer.toJson<bool>(isVoided),
@@ -5674,6 +7412,7 @@ class Expense extends DataClass implements Insertable<Expense> {
           int? category,
           double? amount,
           String? description,
+          Value<String?> bankAccountId = const Value.absent(),
           int? paymentMethod,
           Value<String?> reference = const Value.absent(),
           bool? isVoided,
@@ -5683,6 +7422,8 @@ class Expense extends DataClass implements Insertable<Expense> {
         category: category ?? this.category,
         amount: amount ?? this.amount,
         description: description ?? this.description,
+        bankAccountId:
+            bankAccountId.present ? bankAccountId.value : this.bankAccountId,
         paymentMethod: paymentMethod ?? this.paymentMethod,
         reference: reference.present ? reference.value : this.reference,
         isVoided: isVoided ?? this.isVoided,
@@ -5695,6 +7436,9 @@ class Expense extends DataClass implements Insertable<Expense> {
       amount: data.amount.present ? data.amount.value : this.amount,
       description:
           data.description.present ? data.description.value : this.description,
+      bankAccountId: data.bankAccountId.present
+          ? data.bankAccountId.value
+          : this.bankAccountId,
       paymentMethod: data.paymentMethod.present
           ? data.paymentMethod.value
           : this.paymentMethod,
@@ -5711,6 +7455,7 @@ class Expense extends DataClass implements Insertable<Expense> {
           ..write('category: $category, ')
           ..write('amount: $amount, ')
           ..write('description: $description, ')
+          ..write('bankAccountId: $bankAccountId, ')
           ..write('paymentMethod: $paymentMethod, ')
           ..write('reference: $reference, ')
           ..write('isVoided: $isVoided, ')
@@ -5721,7 +7466,7 @@ class Expense extends DataClass implements Insertable<Expense> {
 
   @override
   int get hashCode => Object.hash(id, category, amount, description,
-      paymentMethod, reference, isVoided, createdAt);
+      bankAccountId, paymentMethod, reference, isVoided, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5730,6 +7475,7 @@ class Expense extends DataClass implements Insertable<Expense> {
           other.category == this.category &&
           other.amount == this.amount &&
           other.description == this.description &&
+          other.bankAccountId == this.bankAccountId &&
           other.paymentMethod == this.paymentMethod &&
           other.reference == this.reference &&
           other.isVoided == this.isVoided &&
@@ -5741,6 +7487,7 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
   final Value<int> category;
   final Value<double> amount;
   final Value<String> description;
+  final Value<String?> bankAccountId;
   final Value<int> paymentMethod;
   final Value<String?> reference;
   final Value<bool> isVoided;
@@ -5751,6 +7498,7 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
     this.category = const Value.absent(),
     this.amount = const Value.absent(),
     this.description = const Value.absent(),
+    this.bankAccountId = const Value.absent(),
     this.paymentMethod = const Value.absent(),
     this.reference = const Value.absent(),
     this.isVoided = const Value.absent(),
@@ -5762,6 +7510,7 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
     required int category,
     required double amount,
     required String description,
+    this.bankAccountId = const Value.absent(),
     required int paymentMethod,
     this.reference = const Value.absent(),
     this.isVoided = const Value.absent(),
@@ -5778,6 +7527,7 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
     Expression<int>? category,
     Expression<double>? amount,
     Expression<String>? description,
+    Expression<String>? bankAccountId,
     Expression<int>? paymentMethod,
     Expression<String>? reference,
     Expression<bool>? isVoided,
@@ -5789,6 +7539,7 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
       if (category != null) 'category': category,
       if (amount != null) 'amount': amount,
       if (description != null) 'description': description,
+      if (bankAccountId != null) 'bank_account_id': bankAccountId,
       if (paymentMethod != null) 'payment_method': paymentMethod,
       if (reference != null) 'reference': reference,
       if (isVoided != null) 'is_voided': isVoided,
@@ -5802,6 +7553,7 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
       Value<int>? category,
       Value<double>? amount,
       Value<String>? description,
+      Value<String?>? bankAccountId,
       Value<int>? paymentMethod,
       Value<String?>? reference,
       Value<bool>? isVoided,
@@ -5812,6 +7564,7 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
       category: category ?? this.category,
       amount: amount ?? this.amount,
       description: description ?? this.description,
+      bankAccountId: bankAccountId ?? this.bankAccountId,
       paymentMethod: paymentMethod ?? this.paymentMethod,
       reference: reference ?? this.reference,
       isVoided: isVoided ?? this.isVoided,
@@ -5834,6 +7587,9 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
     }
     if (description.present) {
       map['description'] = Variable<String>(description.value);
+    }
+    if (bankAccountId.present) {
+      map['bank_account_id'] = Variable<String>(bankAccountId.value);
     }
     if (paymentMethod.present) {
       map['payment_method'] = Variable<int>(paymentMethod.value);
@@ -5860,6 +7616,7 @@ class ExpensesCompanion extends UpdateCompanion<Expense> {
           ..write('category: $category, ')
           ..write('amount: $amount, ')
           ..write('description: $description, ')
+          ..write('bankAccountId: $bankAccountId, ')
           ..write('paymentMethod: $paymentMethod, ')
           ..write('reference: $reference, ')
           ..write('isVoided: $isVoided, ')
@@ -5890,6 +7647,15 @@ class $StockTransactionsTable extends StockTransactions
       requiredDuringInsert: true,
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('REFERENCES products (id)'));
+  static const VerificationMeta _variantIdMeta =
+      const VerificationMeta('variantId');
+  @override
+  late final GeneratedColumn<String> variantId = GeneratedColumn<String>(
+      'variant_id', aliasedName, true,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES product_variants (id)'));
   static const VerificationMeta _typeMeta = const VerificationMeta('type');
   @override
   late final GeneratedColumn<int> type = GeneratedColumn<int>(
@@ -5933,6 +7699,7 @@ class $StockTransactionsTable extends StockTransactions
   List<GeneratedColumn> get $columns => [
         id,
         productId,
+        variantId,
         type,
         quantity,
         unitPrice,
@@ -5961,6 +7728,10 @@ class $StockTransactionsTable extends StockTransactions
           productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta));
     } else if (isInserting) {
       context.missing(_productIdMeta);
+    }
+    if (data.containsKey('variant_id')) {
+      context.handle(_variantIdMeta,
+          variantId.isAcceptableOrUnknown(data['variant_id']!, _variantIdMeta));
     }
     if (data.containsKey('type')) {
       context.handle(
@@ -6015,6 +7786,8 @@ class $StockTransactionsTable extends StockTransactions
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       productId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}product_id'])!,
+      variantId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}variant_id']),
       type: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}type'])!,
       quantity: attachedDatabase.typeMapping
@@ -6042,6 +7815,7 @@ class StockTransaction extends DataClass
     implements Insertable<StockTransaction> {
   final String id;
   final String productId;
+  final String? variantId;
 
   /// Maps to StockTransactionType enum. Conversion handled in DAO/repository layer.
   final int type;
@@ -6054,6 +7828,7 @@ class StockTransaction extends DataClass
   const StockTransaction(
       {required this.id,
       required this.productId,
+      this.variantId,
       required this.type,
       required this.quantity,
       required this.unitPrice,
@@ -6066,6 +7841,9 @@ class StockTransaction extends DataClass
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['product_id'] = Variable<String>(productId);
+    if (!nullToAbsent || variantId != null) {
+      map['variant_id'] = Variable<String>(variantId);
+    }
     map['type'] = Variable<int>(type);
     map['quantity'] = Variable<double>(quantity);
     map['unit_price'] = Variable<double>(unitPrice);
@@ -6084,6 +7862,9 @@ class StockTransaction extends DataClass
     return StockTransactionsCompanion(
       id: Value(id),
       productId: Value(productId),
+      variantId: variantId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(variantId),
       type: Value(type),
       quantity: Value(quantity),
       unitPrice: Value(unitPrice),
@@ -6103,6 +7884,7 @@ class StockTransaction extends DataClass
     return StockTransaction(
       id: serializer.fromJson<String>(json['id']),
       productId: serializer.fromJson<String>(json['productId']),
+      variantId: serializer.fromJson<String?>(json['variantId']),
       type: serializer.fromJson<int>(json['type']),
       quantity: serializer.fromJson<double>(json['quantity']),
       unitPrice: serializer.fromJson<double>(json['unitPrice']),
@@ -6118,6 +7900,7 @@ class StockTransaction extends DataClass
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'productId': serializer.toJson<String>(productId),
+      'variantId': serializer.toJson<String?>(variantId),
       'type': serializer.toJson<int>(type),
       'quantity': serializer.toJson<double>(quantity),
       'unitPrice': serializer.toJson<double>(unitPrice),
@@ -6131,6 +7914,7 @@ class StockTransaction extends DataClass
   StockTransaction copyWith(
           {String? id,
           String? productId,
+          Value<String?> variantId = const Value.absent(),
           int? type,
           double? quantity,
           double? unitPrice,
@@ -6141,6 +7925,7 @@ class StockTransaction extends DataClass
       StockTransaction(
         id: id ?? this.id,
         productId: productId ?? this.productId,
+        variantId: variantId.present ? variantId.value : this.variantId,
         type: type ?? this.type,
         quantity: quantity ?? this.quantity,
         unitPrice: unitPrice ?? this.unitPrice,
@@ -6153,6 +7938,7 @@ class StockTransaction extends DataClass
     return StockTransaction(
       id: data.id.present ? data.id.value : this.id,
       productId: data.productId.present ? data.productId.value : this.productId,
+      variantId: data.variantId.present ? data.variantId.value : this.variantId,
       type: data.type.present ? data.type.value : this.type,
       quantity: data.quantity.present ? data.quantity.value : this.quantity,
       unitPrice: data.unitPrice.present ? data.unitPrice.value : this.unitPrice,
@@ -6169,6 +7955,7 @@ class StockTransaction extends DataClass
     return (StringBuffer('StockTransaction(')
           ..write('id: $id, ')
           ..write('productId: $productId, ')
+          ..write('variantId: $variantId, ')
           ..write('type: $type, ')
           ..write('quantity: $quantity, ')
           ..write('unitPrice: $unitPrice, ')
@@ -6181,14 +7968,15 @@ class StockTransaction extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(id, productId, type, quantity, unitPrice,
-      total, referenceId, reason, createdAt);
+  int get hashCode => Object.hash(id, productId, variantId, type, quantity,
+      unitPrice, total, referenceId, reason, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is StockTransaction &&
           other.id == this.id &&
           other.productId == this.productId &&
+          other.variantId == this.variantId &&
           other.type == this.type &&
           other.quantity == this.quantity &&
           other.unitPrice == this.unitPrice &&
@@ -6201,6 +7989,7 @@ class StockTransaction extends DataClass
 class StockTransactionsCompanion extends UpdateCompanion<StockTransaction> {
   final Value<String> id;
   final Value<String> productId;
+  final Value<String?> variantId;
   final Value<int> type;
   final Value<double> quantity;
   final Value<double> unitPrice;
@@ -6212,6 +8001,7 @@ class StockTransactionsCompanion extends UpdateCompanion<StockTransaction> {
   const StockTransactionsCompanion({
     this.id = const Value.absent(),
     this.productId = const Value.absent(),
+    this.variantId = const Value.absent(),
     this.type = const Value.absent(),
     this.quantity = const Value.absent(),
     this.unitPrice = const Value.absent(),
@@ -6224,6 +8014,7 @@ class StockTransactionsCompanion extends UpdateCompanion<StockTransaction> {
   StockTransactionsCompanion.insert({
     required String id,
     required String productId,
+    this.variantId = const Value.absent(),
     required int type,
     required double quantity,
     required double unitPrice,
@@ -6242,6 +8033,7 @@ class StockTransactionsCompanion extends UpdateCompanion<StockTransaction> {
   static Insertable<StockTransaction> custom({
     Expression<String>? id,
     Expression<String>? productId,
+    Expression<String>? variantId,
     Expression<int>? type,
     Expression<double>? quantity,
     Expression<double>? unitPrice,
@@ -6254,6 +8046,7 @@ class StockTransactionsCompanion extends UpdateCompanion<StockTransaction> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (productId != null) 'product_id': productId,
+      if (variantId != null) 'variant_id': variantId,
       if (type != null) 'type': type,
       if (quantity != null) 'quantity': quantity,
       if (unitPrice != null) 'unit_price': unitPrice,
@@ -6268,6 +8061,7 @@ class StockTransactionsCompanion extends UpdateCompanion<StockTransaction> {
   StockTransactionsCompanion copyWith(
       {Value<String>? id,
       Value<String>? productId,
+      Value<String?>? variantId,
       Value<int>? type,
       Value<double>? quantity,
       Value<double>? unitPrice,
@@ -6279,6 +8073,7 @@ class StockTransactionsCompanion extends UpdateCompanion<StockTransaction> {
     return StockTransactionsCompanion(
       id: id ?? this.id,
       productId: productId ?? this.productId,
+      variantId: variantId ?? this.variantId,
       type: type ?? this.type,
       quantity: quantity ?? this.quantity,
       unitPrice: unitPrice ?? this.unitPrice,
@@ -6298,6 +8093,9 @@ class StockTransactionsCompanion extends UpdateCompanion<StockTransaction> {
     }
     if (productId.present) {
       map['product_id'] = Variable<String>(productId.value);
+    }
+    if (variantId.present) {
+      map['variant_id'] = Variable<String>(variantId.value);
     }
     if (type.present) {
       map['type'] = Variable<int>(type.value);
@@ -6331,6 +8129,7 @@ class StockTransactionsCompanion extends UpdateCompanion<StockTransaction> {
     return (StringBuffer('StockTransactionsCompanion(')
           ..write('id: $id, ')
           ..write('productId: $productId, ')
+          ..write('variantId: $variantId, ')
           ..write('type: $type, ')
           ..write('quantity: $quantity, ')
           ..write('unitPrice: $unitPrice, ')
@@ -8790,7 +10589,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CategoriesTable categories = $CategoriesTable(this);
   late final $SuppliersTable suppliers = $SuppliersTable(this);
   late final $ProductsTable products = $ProductsTable(this);
+  late final $ProductVariantsTable productVariants =
+      $ProductVariantsTable(this);
   late final $CustomersTable customers = $CustomersTable(this);
+  late final $BankAccountsTable bankAccounts = $BankAccountsTable(this);
   late final $SalesTable sales = $SalesTable(this);
   late final $SaleItemsTable saleItems = $SaleItemsTable(this);
   late final $PurchasesTable purchases = $PurchasesTable(this);
@@ -8820,7 +10622,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         categories,
         suppliers,
         products,
+        productVariants,
         customers,
+        bankAccounts,
         sales,
         saleItems,
         purchases,
@@ -8836,6 +10640,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         auditEntries,
         reminders
       ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
+        [
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('products',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('product_variants', kind: UpdateKind.delete),
+            ],
+          ),
+        ],
+      );
 }
 
 typedef $$AdminEntriesTableCreateCompanionBuilder = AdminEntriesCompanion
@@ -9547,6 +11363,12 @@ class $$SuppliersTableOrderingComposer
 typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
   required String id,
   required String name,
+  Value<String> productType,
+  Value<String?> brand,
+  Value<String?> model,
+  Value<String?> ram,
+  Value<String?> storage,
+  Value<String?> color,
   Value<String?> sku,
   Value<String?> barcode,
   Value<String?> categoryId,
@@ -9564,6 +11386,12 @@ typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
 typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
   Value<String> id,
   Value<String> name,
+  Value<String> productType,
+  Value<String?> brand,
+  Value<String?> model,
+  Value<String?> ram,
+  Value<String?> storage,
+  Value<String?> color,
   Value<String?> sku,
   Value<String?> barcode,
   Value<String?> categoryId,
@@ -9598,6 +11426,12 @@ class $$ProductsTableTableManager extends RootTableManager<
           updateCompanionCallback: ({
             Value<String> id = const Value.absent(),
             Value<String> name = const Value.absent(),
+            Value<String> productType = const Value.absent(),
+            Value<String?> brand = const Value.absent(),
+            Value<String?> model = const Value.absent(),
+            Value<String?> ram = const Value.absent(),
+            Value<String?> storage = const Value.absent(),
+            Value<String?> color = const Value.absent(),
             Value<String?> sku = const Value.absent(),
             Value<String?> barcode = const Value.absent(),
             Value<String?> categoryId = const Value.absent(),
@@ -9615,6 +11449,12 @@ class $$ProductsTableTableManager extends RootTableManager<
               ProductsCompanion(
             id: id,
             name: name,
+            productType: productType,
+            brand: brand,
+            model: model,
+            ram: ram,
+            storage: storage,
+            color: color,
             sku: sku,
             barcode: barcode,
             categoryId: categoryId,
@@ -9632,6 +11472,12 @@ class $$ProductsTableTableManager extends RootTableManager<
           createCompanionCallback: ({
             required String id,
             required String name,
+            Value<String> productType = const Value.absent(),
+            Value<String?> brand = const Value.absent(),
+            Value<String?> model = const Value.absent(),
+            Value<String?> ram = const Value.absent(),
+            Value<String?> storage = const Value.absent(),
+            Value<String?> color = const Value.absent(),
             Value<String?> sku = const Value.absent(),
             Value<String?> barcode = const Value.absent(),
             Value<String?> categoryId = const Value.absent(),
@@ -9649,6 +11495,12 @@ class $$ProductsTableTableManager extends RootTableManager<
               ProductsCompanion.insert(
             id: id,
             name: name,
+            productType: productType,
+            brand: brand,
+            model: model,
+            ram: ram,
+            storage: storage,
+            color: color,
             sku: sku,
             barcode: barcode,
             categoryId: categoryId,
@@ -9676,6 +11528,36 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<String> get name => $state.composableBuilder(
       column: $state.table.name,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get productType => $state.composableBuilder(
+      column: $state.table.productType,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get brand => $state.composableBuilder(
+      column: $state.table.brand,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get model => $state.composableBuilder(
+      column: $state.table.model,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get ram => $state.composableBuilder(
+      column: $state.table.ram,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get storage => $state.composableBuilder(
+      column: $state.table.storage,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get color => $state.composableBuilder(
+      column: $state.table.color,
       builder: (column, joinBuilders) =>
           ColumnFilters(column, joinBuilders: joinBuilders));
 
@@ -9753,6 +11635,20 @@ class $$ProductsTableFilterComposer
     return composer;
   }
 
+  ComposableFilter productVariantsRefs(
+      ComposableFilter Function($$ProductVariantsTableFilterComposer f) f) {
+    final $$ProductVariantsTableFilterComposer composer =
+        $state.composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $state.db.productVariants,
+            getReferencedColumn: (t) => t.productId,
+            builder: (joinBuilder, parentComposers) =>
+                $$ProductVariantsTableFilterComposer(ComposerState($state.db,
+                    $state.db.productVariants, joinBuilder, parentComposers)));
+    return f(composer);
+  }
+
   ComposableFilter saleItemsRefs(
       ComposableFilter Function($$SaleItemsTableFilterComposer f) f) {
     final $$SaleItemsTableFilterComposer composer = $state.composerBuilder(
@@ -9807,6 +11703,36 @@ class $$ProductsTableOrderingComposer
 
   ColumnOrderings<String> get name => $state.composableBuilder(
       column: $state.table.name,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get productType => $state.composableBuilder(
+      column: $state.table.productType,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get brand => $state.composableBuilder(
+      column: $state.table.brand,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get model => $state.composableBuilder(
+      column: $state.table.model,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get ram => $state.composableBuilder(
+      column: $state.table.ram,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get storage => $state.composableBuilder(
+      column: $state.table.storage,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get color => $state.composableBuilder(
+      column: $state.table.color,
       builder: (column, joinBuilders) =>
           ColumnOrderings(column, joinBuilders: joinBuilders));
 
@@ -9881,6 +11807,336 @@ class $$ProductsTableOrderingComposer
         builder: (joinBuilder, parentComposers) =>
             $$SuppliersTableOrderingComposer(ComposerState(
                 $state.db, $state.db.suppliers, joinBuilder, parentComposers)));
+    return composer;
+  }
+}
+
+typedef $$ProductVariantsTableCreateCompanionBuilder = ProductVariantsCompanion
+    Function({
+  required String id,
+  required String productId,
+  Value<String?> ram,
+  Value<String?> storage,
+  Value<String?> color,
+  Value<String?> sku,
+  Value<String?> barcode,
+  required double purchasePrice,
+  required double sellingPrice,
+  Value<double> quantity,
+  Value<int> minStock,
+  Value<bool> isDefault,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$ProductVariantsTableUpdateCompanionBuilder = ProductVariantsCompanion
+    Function({
+  Value<String> id,
+  Value<String> productId,
+  Value<String?> ram,
+  Value<String?> storage,
+  Value<String?> color,
+  Value<String?> sku,
+  Value<String?> barcode,
+  Value<double> purchasePrice,
+  Value<double> sellingPrice,
+  Value<double> quantity,
+  Value<int> minStock,
+  Value<bool> isDefault,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+class $$ProductVariantsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ProductVariantsTable,
+    ProductVariant,
+    $$ProductVariantsTableFilterComposer,
+    $$ProductVariantsTableOrderingComposer,
+    $$ProductVariantsTableCreateCompanionBuilder,
+    $$ProductVariantsTableUpdateCompanionBuilder> {
+  $$ProductVariantsTableTableManager(
+      _$AppDatabase db, $ProductVariantsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          filteringComposer:
+              $$ProductVariantsTableFilterComposer(ComposerState(db, table)),
+          orderingComposer:
+              $$ProductVariantsTableOrderingComposer(ComposerState(db, table)),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> productId = const Value.absent(),
+            Value<String?> ram = const Value.absent(),
+            Value<String?> storage = const Value.absent(),
+            Value<String?> color = const Value.absent(),
+            Value<String?> sku = const Value.absent(),
+            Value<String?> barcode = const Value.absent(),
+            Value<double> purchasePrice = const Value.absent(),
+            Value<double> sellingPrice = const Value.absent(),
+            Value<double> quantity = const Value.absent(),
+            Value<int> minStock = const Value.absent(),
+            Value<bool> isDefault = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProductVariantsCompanion(
+            id: id,
+            productId: productId,
+            ram: ram,
+            storage: storage,
+            color: color,
+            sku: sku,
+            barcode: barcode,
+            purchasePrice: purchasePrice,
+            sellingPrice: sellingPrice,
+            quantity: quantity,
+            minStock: minStock,
+            isDefault: isDefault,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String productId,
+            Value<String?> ram = const Value.absent(),
+            Value<String?> storage = const Value.absent(),
+            Value<String?> color = const Value.absent(),
+            Value<String?> sku = const Value.absent(),
+            Value<String?> barcode = const Value.absent(),
+            required double purchasePrice,
+            required double sellingPrice,
+            Value<double> quantity = const Value.absent(),
+            Value<int> minStock = const Value.absent(),
+            Value<bool> isDefault = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ProductVariantsCompanion.insert(
+            id: id,
+            productId: productId,
+            ram: ram,
+            storage: storage,
+            color: color,
+            sku: sku,
+            barcode: barcode,
+            purchasePrice: purchasePrice,
+            sellingPrice: sellingPrice,
+            quantity: quantity,
+            minStock: minStock,
+            isDefault: isDefault,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+        ));
+}
+
+class $$ProductVariantsTableFilterComposer
+    extends FilterComposer<_$AppDatabase, $ProductVariantsTable> {
+  $$ProductVariantsTableFilterComposer(super.$state);
+  ColumnFilters<String> get id => $state.composableBuilder(
+      column: $state.table.id,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get ram => $state.composableBuilder(
+      column: $state.table.ram,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get storage => $state.composableBuilder(
+      column: $state.table.storage,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get color => $state.composableBuilder(
+      column: $state.table.color,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get sku => $state.composableBuilder(
+      column: $state.table.sku,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get barcode => $state.composableBuilder(
+      column: $state.table.barcode,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<double> get purchasePrice => $state.composableBuilder(
+      column: $state.table.purchasePrice,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<double> get sellingPrice => $state.composableBuilder(
+      column: $state.table.sellingPrice,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<double> get quantity => $state.composableBuilder(
+      column: $state.table.quantity,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<int> get minStock => $state.composableBuilder(
+      column: $state.table.minStock,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<bool> get isDefault => $state.composableBuilder(
+      column: $state.table.isDefault,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get createdAt => $state.composableBuilder(
+      column: $state.table.createdAt,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get updatedAt => $state.composableBuilder(
+      column: $state.table.updatedAt,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  $$ProductsTableFilterComposer get productId {
+    final $$ProductsTableFilterComposer composer = $state.composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.productId,
+        referencedTable: $state.db.products,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder, parentComposers) =>
+            $$ProductsTableFilterComposer(ComposerState(
+                $state.db, $state.db.products, joinBuilder, parentComposers)));
+    return composer;
+  }
+
+  ComposableFilter saleItemsRefs(
+      ComposableFilter Function($$SaleItemsTableFilterComposer f) f) {
+    final $$SaleItemsTableFilterComposer composer = $state.composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $state.db.saleItems,
+        getReferencedColumn: (t) => t.variantId,
+        builder: (joinBuilder, parentComposers) =>
+            $$SaleItemsTableFilterComposer(ComposerState(
+                $state.db, $state.db.saleItems, joinBuilder, parentComposers)));
+    return f(composer);
+  }
+
+  ComposableFilter purchaseItemsRefs(
+      ComposableFilter Function($$PurchaseItemsTableFilterComposer f) f) {
+    final $$PurchaseItemsTableFilterComposer composer = $state.composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $state.db.purchaseItems,
+        getReferencedColumn: (t) => t.variantId,
+        builder: (joinBuilder, parentComposers) =>
+            $$PurchaseItemsTableFilterComposer(ComposerState($state.db,
+                $state.db.purchaseItems, joinBuilder, parentComposers)));
+    return f(composer);
+  }
+
+  ComposableFilter stockTransactionsRefs(
+      ComposableFilter Function($$StockTransactionsTableFilterComposer f) f) {
+    final $$StockTransactionsTableFilterComposer composer =
+        $state.composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $state.db.stockTransactions,
+            getReferencedColumn: (t) => t.variantId,
+            builder: (joinBuilder, parentComposers) =>
+                $$StockTransactionsTableFilterComposer(ComposerState(
+                    $state.db,
+                    $state.db.stockTransactions,
+                    joinBuilder,
+                    parentComposers)));
+    return f(composer);
+  }
+}
+
+class $$ProductVariantsTableOrderingComposer
+    extends OrderingComposer<_$AppDatabase, $ProductVariantsTable> {
+  $$ProductVariantsTableOrderingComposer(super.$state);
+  ColumnOrderings<String> get id => $state.composableBuilder(
+      column: $state.table.id,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get ram => $state.composableBuilder(
+      column: $state.table.ram,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get storage => $state.composableBuilder(
+      column: $state.table.storage,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get color => $state.composableBuilder(
+      column: $state.table.color,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get sku => $state.composableBuilder(
+      column: $state.table.sku,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get barcode => $state.composableBuilder(
+      column: $state.table.barcode,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<double> get purchasePrice => $state.composableBuilder(
+      column: $state.table.purchasePrice,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<double> get sellingPrice => $state.composableBuilder(
+      column: $state.table.sellingPrice,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<double> get quantity => $state.composableBuilder(
+      column: $state.table.quantity,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<int> get minStock => $state.composableBuilder(
+      column: $state.table.minStock,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<bool> get isDefault => $state.composableBuilder(
+      column: $state.table.isDefault,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get createdAt => $state.composableBuilder(
+      column: $state.table.createdAt,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get updatedAt => $state.composableBuilder(
+      column: $state.table.updatedAt,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  $$ProductsTableOrderingComposer get productId {
+    final $$ProductsTableOrderingComposer composer = $state.composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.productId,
+        referencedTable: $state.db.products,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder, parentComposers) =>
+            $$ProductsTableOrderingComposer(ComposerState(
+                $state.db, $state.db.products, joinBuilder, parentComposers)));
     return composer;
   }
 }
@@ -10067,10 +12323,270 @@ class $$CustomersTableOrderingComposer
           ColumnOrderings(column, joinBuilders: joinBuilders));
 }
 
+typedef $$BankAccountsTableCreateCompanionBuilder = BankAccountsCompanion
+    Function({
+  required String id,
+  required String bankName,
+  required String accountHolder,
+  required String maskedIdentifier,
+  Value<String?> nickname,
+  Value<String?> branch,
+  Value<bool> requiresReentry,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$BankAccountsTableUpdateCompanionBuilder = BankAccountsCompanion
+    Function({
+  Value<String> id,
+  Value<String> bankName,
+  Value<String> accountHolder,
+  Value<String> maskedIdentifier,
+  Value<String?> nickname,
+  Value<String?> branch,
+  Value<bool> requiresReentry,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+class $$BankAccountsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $BankAccountsTable,
+    BankAccount,
+    $$BankAccountsTableFilterComposer,
+    $$BankAccountsTableOrderingComposer,
+    $$BankAccountsTableCreateCompanionBuilder,
+    $$BankAccountsTableUpdateCompanionBuilder> {
+  $$BankAccountsTableTableManager(_$AppDatabase db, $BankAccountsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          filteringComposer:
+              $$BankAccountsTableFilterComposer(ComposerState(db, table)),
+          orderingComposer:
+              $$BankAccountsTableOrderingComposer(ComposerState(db, table)),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> bankName = const Value.absent(),
+            Value<String> accountHolder = const Value.absent(),
+            Value<String> maskedIdentifier = const Value.absent(),
+            Value<String?> nickname = const Value.absent(),
+            Value<String?> branch = const Value.absent(),
+            Value<bool> requiresReentry = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              BankAccountsCompanion(
+            id: id,
+            bankName: bankName,
+            accountHolder: accountHolder,
+            maskedIdentifier: maskedIdentifier,
+            nickname: nickname,
+            branch: branch,
+            requiresReentry: requiresReentry,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String bankName,
+            required String accountHolder,
+            required String maskedIdentifier,
+            Value<String?> nickname = const Value.absent(),
+            Value<String?> branch = const Value.absent(),
+            Value<bool> requiresReentry = const Value.absent(),
+            required DateTime createdAt,
+            required DateTime updatedAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              BankAccountsCompanion.insert(
+            id: id,
+            bankName: bankName,
+            accountHolder: accountHolder,
+            maskedIdentifier: maskedIdentifier,
+            nickname: nickname,
+            branch: branch,
+            requiresReentry: requiresReentry,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+        ));
+}
+
+class $$BankAccountsTableFilterComposer
+    extends FilterComposer<_$AppDatabase, $BankAccountsTable> {
+  $$BankAccountsTableFilterComposer(super.$state);
+  ColumnFilters<String> get id => $state.composableBuilder(
+      column: $state.table.id,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get bankName => $state.composableBuilder(
+      column: $state.table.bankName,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get accountHolder => $state.composableBuilder(
+      column: $state.table.accountHolder,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get maskedIdentifier => $state.composableBuilder(
+      column: $state.table.maskedIdentifier,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get nickname => $state.composableBuilder(
+      column: $state.table.nickname,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<String> get branch => $state.composableBuilder(
+      column: $state.table.branch,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<bool> get requiresReentry => $state.composableBuilder(
+      column: $state.table.requiresReentry,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get createdAt => $state.composableBuilder(
+      column: $state.table.createdAt,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ColumnFilters<DateTime> get updatedAt => $state.composableBuilder(
+      column: $state.table.updatedAt,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
+  ComposableFilter salesRefs(
+      ComposableFilter Function($$SalesTableFilterComposer f) f) {
+    final $$SalesTableFilterComposer composer = $state.composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $state.db.sales,
+        getReferencedColumn: (t) => t.bankAccountId,
+        builder: (joinBuilder, parentComposers) => $$SalesTableFilterComposer(
+            ComposerState(
+                $state.db, $state.db.sales, joinBuilder, parentComposers)));
+    return f(composer);
+  }
+
+  ComposableFilter purchasesRefs(
+      ComposableFilter Function($$PurchasesTableFilterComposer f) f) {
+    final $$PurchasesTableFilterComposer composer = $state.composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $state.db.purchases,
+        getReferencedColumn: (t) => t.bankAccountId,
+        builder: (joinBuilder, parentComposers) =>
+            $$PurchasesTableFilterComposer(ComposerState(
+                $state.db, $state.db.purchases, joinBuilder, parentComposers)));
+    return f(composer);
+  }
+
+  ComposableFilter supplierPaymentsRefs(
+      ComposableFilter Function($$SupplierPaymentsTableFilterComposer f) f) {
+    final $$SupplierPaymentsTableFilterComposer composer =
+        $state.composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $state.db.supplierPayments,
+            getReferencedColumn: (t) => t.bankAccountId,
+            builder: (joinBuilder, parentComposers) =>
+                $$SupplierPaymentsTableFilterComposer(ComposerState($state.db,
+                    $state.db.supplierPayments, joinBuilder, parentComposers)));
+    return f(composer);
+  }
+
+  ComposableFilter customerPaymentsRefs(
+      ComposableFilter Function($$CustomerPaymentsTableFilterComposer f) f) {
+    final $$CustomerPaymentsTableFilterComposer composer =
+        $state.composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $state.db.customerPayments,
+            getReferencedColumn: (t) => t.bankAccountId,
+            builder: (joinBuilder, parentComposers) =>
+                $$CustomerPaymentsTableFilterComposer(ComposerState($state.db,
+                    $state.db.customerPayments, joinBuilder, parentComposers)));
+    return f(composer);
+  }
+
+  ComposableFilter expensesRefs(
+      ComposableFilter Function($$ExpensesTableFilterComposer f) f) {
+    final $$ExpensesTableFilterComposer composer = $state.composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $state.db.expenses,
+        getReferencedColumn: (t) => t.bankAccountId,
+        builder: (joinBuilder, parentComposers) =>
+            $$ExpensesTableFilterComposer(ComposerState(
+                $state.db, $state.db.expenses, joinBuilder, parentComposers)));
+    return f(composer);
+  }
+}
+
+class $$BankAccountsTableOrderingComposer
+    extends OrderingComposer<_$AppDatabase, $BankAccountsTable> {
+  $$BankAccountsTableOrderingComposer(super.$state);
+  ColumnOrderings<String> get id => $state.composableBuilder(
+      column: $state.table.id,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get bankName => $state.composableBuilder(
+      column: $state.table.bankName,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get accountHolder => $state.composableBuilder(
+      column: $state.table.accountHolder,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get maskedIdentifier => $state.composableBuilder(
+      column: $state.table.maskedIdentifier,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get nickname => $state.composableBuilder(
+      column: $state.table.nickname,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<String> get branch => $state.composableBuilder(
+      column: $state.table.branch,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<bool> get requiresReentry => $state.composableBuilder(
+      column: $state.table.requiresReentry,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get createdAt => $state.composableBuilder(
+      column: $state.table.createdAt,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  ColumnOrderings<DateTime> get updatedAt => $state.composableBuilder(
+      column: $state.table.updatedAt,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+}
+
 typedef $$SalesTableCreateCompanionBuilder = SalesCompanion Function({
   required String id,
   Value<String?> receiptId,
   Value<String?> customerId,
+  Value<String?> bankAccountId,
   required double total,
   Value<double> discount,
   Value<double> amountReceived,
@@ -10087,6 +12603,7 @@ typedef $$SalesTableUpdateCompanionBuilder = SalesCompanion Function({
   Value<String> id,
   Value<String?> receiptId,
   Value<String?> customerId,
+  Value<String?> bankAccountId,
   Value<double> total,
   Value<double> discount,
   Value<double> amountReceived,
@@ -10120,6 +12637,7 @@ class $$SalesTableTableManager extends RootTableManager<
             Value<String> id = const Value.absent(),
             Value<String?> receiptId = const Value.absent(),
             Value<String?> customerId = const Value.absent(),
+            Value<String?> bankAccountId = const Value.absent(),
             Value<double> total = const Value.absent(),
             Value<double> discount = const Value.absent(),
             Value<double> amountReceived = const Value.absent(),
@@ -10136,6 +12654,7 @@ class $$SalesTableTableManager extends RootTableManager<
             id: id,
             receiptId: receiptId,
             customerId: customerId,
+            bankAccountId: bankAccountId,
             total: total,
             discount: discount,
             amountReceived: amountReceived,
@@ -10152,6 +12671,7 @@ class $$SalesTableTableManager extends RootTableManager<
             required String id,
             Value<String?> receiptId = const Value.absent(),
             Value<String?> customerId = const Value.absent(),
+            Value<String?> bankAccountId = const Value.absent(),
             required double total,
             Value<double> discount = const Value.absent(),
             Value<double> amountReceived = const Value.absent(),
@@ -10168,6 +12688,7 @@ class $$SalesTableTableManager extends RootTableManager<
             id: id,
             receiptId: receiptId,
             customerId: customerId,
+            bankAccountId: bankAccountId,
             total: total,
             discount: discount,
             amountReceived: amountReceived,
@@ -10255,6 +12776,18 @@ class $$SalesTableFilterComposer
         builder: (joinBuilder, parentComposers) =>
             $$CustomersTableFilterComposer(ComposerState(
                 $state.db, $state.db.customers, joinBuilder, parentComposers)));
+    return composer;
+  }
+
+  $$BankAccountsTableFilterComposer get bankAccountId {
+    final $$BankAccountsTableFilterComposer composer = $state.composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.bankAccountId,
+        referencedTable: $state.db.bankAccounts,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder, parentComposers) =>
+            $$BankAccountsTableFilterComposer(ComposerState($state.db,
+                $state.db.bankAccounts, joinBuilder, parentComposers)));
     return composer;
   }
 
@@ -10373,12 +12906,25 @@ class $$SalesTableOrderingComposer
                 $state.db, $state.db.customers, joinBuilder, parentComposers)));
     return composer;
   }
+
+  $$BankAccountsTableOrderingComposer get bankAccountId {
+    final $$BankAccountsTableOrderingComposer composer = $state.composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.bankAccountId,
+        referencedTable: $state.db.bankAccounts,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder, parentComposers) =>
+            $$BankAccountsTableOrderingComposer(ComposerState($state.db,
+                $state.db.bankAccounts, joinBuilder, parentComposers)));
+    return composer;
+  }
 }
 
 typedef $$SaleItemsTableCreateCompanionBuilder = SaleItemsCompanion Function({
   required String id,
   required String saleId,
   required String productId,
+  Value<String?> variantId,
   required double quantity,
   required double unitPrice,
   required double total,
@@ -10388,6 +12934,7 @@ typedef $$SaleItemsTableUpdateCompanionBuilder = SaleItemsCompanion Function({
   Value<String> id,
   Value<String> saleId,
   Value<String> productId,
+  Value<String?> variantId,
   Value<double> quantity,
   Value<double> unitPrice,
   Value<double> total,
@@ -10414,6 +12961,7 @@ class $$SaleItemsTableTableManager extends RootTableManager<
             Value<String> id = const Value.absent(),
             Value<String> saleId = const Value.absent(),
             Value<String> productId = const Value.absent(),
+            Value<String?> variantId = const Value.absent(),
             Value<double> quantity = const Value.absent(),
             Value<double> unitPrice = const Value.absent(),
             Value<double> total = const Value.absent(),
@@ -10423,6 +12971,7 @@ class $$SaleItemsTableTableManager extends RootTableManager<
             id: id,
             saleId: saleId,
             productId: productId,
+            variantId: variantId,
             quantity: quantity,
             unitPrice: unitPrice,
             total: total,
@@ -10432,6 +12981,7 @@ class $$SaleItemsTableTableManager extends RootTableManager<
             required String id,
             required String saleId,
             required String productId,
+            Value<String?> variantId = const Value.absent(),
             required double quantity,
             required double unitPrice,
             required double total,
@@ -10441,6 +12991,7 @@ class $$SaleItemsTableTableManager extends RootTableManager<
             id: id,
             saleId: saleId,
             productId: productId,
+            variantId: variantId,
             quantity: quantity,
             unitPrice: unitPrice,
             total: total,
@@ -10495,6 +13046,19 @@ class $$SaleItemsTableFilterComposer
                 $state.db, $state.db.products, joinBuilder, parentComposers)));
     return composer;
   }
+
+  $$ProductVariantsTableFilterComposer get variantId {
+    final $$ProductVariantsTableFilterComposer composer =
+        $state.composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.variantId,
+            referencedTable: $state.db.productVariants,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder, parentComposers) =>
+                $$ProductVariantsTableFilterComposer(ComposerState($state.db,
+                    $state.db.productVariants, joinBuilder, parentComposers)));
+    return composer;
+  }
 }
 
 class $$SaleItemsTableOrderingComposer
@@ -10543,11 +13107,25 @@ class $$SaleItemsTableOrderingComposer
                 $state.db, $state.db.products, joinBuilder, parentComposers)));
     return composer;
   }
+
+  $$ProductVariantsTableOrderingComposer get variantId {
+    final $$ProductVariantsTableOrderingComposer composer =
+        $state.composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.variantId,
+            referencedTable: $state.db.productVariants,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder, parentComposers) =>
+                $$ProductVariantsTableOrderingComposer(ComposerState($state.db,
+                    $state.db.productVariants, joinBuilder, parentComposers)));
+    return composer;
+  }
 }
 
 typedef $$PurchasesTableCreateCompanionBuilder = PurchasesCompanion Function({
   required String id,
   required String supplierId,
+  Value<String?> bankAccountId,
   Value<String?> receiptId,
   required double total,
   Value<double> discount,
@@ -10562,6 +13140,7 @@ typedef $$PurchasesTableCreateCompanionBuilder = PurchasesCompanion Function({
 typedef $$PurchasesTableUpdateCompanionBuilder = PurchasesCompanion Function({
   Value<String> id,
   Value<String> supplierId,
+  Value<String?> bankAccountId,
   Value<String?> receiptId,
   Value<double> total,
   Value<double> discount,
@@ -10593,6 +13172,7 @@ class $$PurchasesTableTableManager extends RootTableManager<
           updateCompanionCallback: ({
             Value<String> id = const Value.absent(),
             Value<String> supplierId = const Value.absent(),
+            Value<String?> bankAccountId = const Value.absent(),
             Value<String?> receiptId = const Value.absent(),
             Value<double> total = const Value.absent(),
             Value<double> discount = const Value.absent(),
@@ -10607,6 +13187,7 @@ class $$PurchasesTableTableManager extends RootTableManager<
               PurchasesCompanion(
             id: id,
             supplierId: supplierId,
+            bankAccountId: bankAccountId,
             receiptId: receiptId,
             total: total,
             discount: discount,
@@ -10621,6 +13202,7 @@ class $$PurchasesTableTableManager extends RootTableManager<
           createCompanionCallback: ({
             required String id,
             required String supplierId,
+            Value<String?> bankAccountId = const Value.absent(),
             Value<String?> receiptId = const Value.absent(),
             required double total,
             Value<double> discount = const Value.absent(),
@@ -10635,6 +13217,7 @@ class $$PurchasesTableTableManager extends RootTableManager<
               PurchasesCompanion.insert(
             id: id,
             supplierId: supplierId,
+            bankAccountId: bankAccountId,
             receiptId: receiptId,
             total: total,
             discount: discount,
@@ -10711,6 +13294,18 @@ class $$PurchasesTableFilterComposer
         builder: (joinBuilder, parentComposers) =>
             $$SuppliersTableFilterComposer(ComposerState(
                 $state.db, $state.db.suppliers, joinBuilder, parentComposers)));
+    return composer;
+  }
+
+  $$BankAccountsTableFilterComposer get bankAccountId {
+    final $$BankAccountsTableFilterComposer composer = $state.composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.bankAccountId,
+        referencedTable: $state.db.bankAccounts,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder, parentComposers) =>
+            $$BankAccountsTableFilterComposer(ComposerState($state.db,
+                $state.db.bankAccounts, joinBuilder, parentComposers)));
     return composer;
   }
 
@@ -10792,6 +13387,18 @@ class $$PurchasesTableOrderingComposer
                 $state.db, $state.db.suppliers, joinBuilder, parentComposers)));
     return composer;
   }
+
+  $$BankAccountsTableOrderingComposer get bankAccountId {
+    final $$BankAccountsTableOrderingComposer composer = $state.composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.bankAccountId,
+        referencedTable: $state.db.bankAccounts,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder, parentComposers) =>
+            $$BankAccountsTableOrderingComposer(ComposerState($state.db,
+                $state.db.bankAccounts, joinBuilder, parentComposers)));
+    return composer;
+  }
 }
 
 typedef $$PurchaseItemsTableCreateCompanionBuilder = PurchaseItemsCompanion
@@ -10799,6 +13406,7 @@ typedef $$PurchaseItemsTableCreateCompanionBuilder = PurchaseItemsCompanion
   required String id,
   required String purchaseId,
   required String productId,
+  Value<String?> variantId,
   required double quantity,
   required double unitPrice,
   required double total,
@@ -10809,6 +13417,7 @@ typedef $$PurchaseItemsTableUpdateCompanionBuilder = PurchaseItemsCompanion
   Value<String> id,
   Value<String> purchaseId,
   Value<String> productId,
+  Value<String?> variantId,
   Value<double> quantity,
   Value<double> unitPrice,
   Value<double> total,
@@ -10835,6 +13444,7 @@ class $$PurchaseItemsTableTableManager extends RootTableManager<
             Value<String> id = const Value.absent(),
             Value<String> purchaseId = const Value.absent(),
             Value<String> productId = const Value.absent(),
+            Value<String?> variantId = const Value.absent(),
             Value<double> quantity = const Value.absent(),
             Value<double> unitPrice = const Value.absent(),
             Value<double> total = const Value.absent(),
@@ -10844,6 +13454,7 @@ class $$PurchaseItemsTableTableManager extends RootTableManager<
             id: id,
             purchaseId: purchaseId,
             productId: productId,
+            variantId: variantId,
             quantity: quantity,
             unitPrice: unitPrice,
             total: total,
@@ -10853,6 +13464,7 @@ class $$PurchaseItemsTableTableManager extends RootTableManager<
             required String id,
             required String purchaseId,
             required String productId,
+            Value<String?> variantId = const Value.absent(),
             required double quantity,
             required double unitPrice,
             required double total,
@@ -10862,6 +13474,7 @@ class $$PurchaseItemsTableTableManager extends RootTableManager<
             id: id,
             purchaseId: purchaseId,
             productId: productId,
+            variantId: variantId,
             quantity: quantity,
             unitPrice: unitPrice,
             total: total,
@@ -10916,6 +13529,19 @@ class $$PurchaseItemsTableFilterComposer
                 $state.db, $state.db.products, joinBuilder, parentComposers)));
     return composer;
   }
+
+  $$ProductVariantsTableFilterComposer get variantId {
+    final $$ProductVariantsTableFilterComposer composer =
+        $state.composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.variantId,
+            referencedTable: $state.db.productVariants,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder, parentComposers) =>
+                $$ProductVariantsTableFilterComposer(ComposerState($state.db,
+                    $state.db.productVariants, joinBuilder, parentComposers)));
+    return composer;
+  }
 }
 
 class $$PurchaseItemsTableOrderingComposer
@@ -10964,12 +13590,26 @@ class $$PurchaseItemsTableOrderingComposer
                 $state.db, $state.db.products, joinBuilder, parentComposers)));
     return composer;
   }
+
+  $$ProductVariantsTableOrderingComposer get variantId {
+    final $$ProductVariantsTableOrderingComposer composer =
+        $state.composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.variantId,
+            referencedTable: $state.db.productVariants,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder, parentComposers) =>
+                $$ProductVariantsTableOrderingComposer(ComposerState($state.db,
+                    $state.db.productVariants, joinBuilder, parentComposers)));
+    return composer;
+  }
 }
 
 typedef $$SupplierPaymentsTableCreateCompanionBuilder
     = SupplierPaymentsCompanion Function({
   required String id,
   required String supplierId,
+  Value<String?> bankAccountId,
   required double amount,
   required int paymentMethod,
   Value<String?> reference,
@@ -10982,6 +13622,7 @@ typedef $$SupplierPaymentsTableUpdateCompanionBuilder
     = SupplierPaymentsCompanion Function({
   Value<String> id,
   Value<String> supplierId,
+  Value<String?> bankAccountId,
   Value<double> amount,
   Value<int> paymentMethod,
   Value<String?> reference,
@@ -11011,6 +13652,7 @@ class $$SupplierPaymentsTableTableManager extends RootTableManager<
           updateCompanionCallback: ({
             Value<String> id = const Value.absent(),
             Value<String> supplierId = const Value.absent(),
+            Value<String?> bankAccountId = const Value.absent(),
             Value<double> amount = const Value.absent(),
             Value<int> paymentMethod = const Value.absent(),
             Value<String?> reference = const Value.absent(),
@@ -11022,6 +13664,7 @@ class $$SupplierPaymentsTableTableManager extends RootTableManager<
               SupplierPaymentsCompanion(
             id: id,
             supplierId: supplierId,
+            bankAccountId: bankAccountId,
             amount: amount,
             paymentMethod: paymentMethod,
             reference: reference,
@@ -11033,6 +13676,7 @@ class $$SupplierPaymentsTableTableManager extends RootTableManager<
           createCompanionCallback: ({
             required String id,
             required String supplierId,
+            Value<String?> bankAccountId = const Value.absent(),
             required double amount,
             required int paymentMethod,
             Value<String?> reference = const Value.absent(),
@@ -11044,6 +13688,7 @@ class $$SupplierPaymentsTableTableManager extends RootTableManager<
               SupplierPaymentsCompanion.insert(
             id: id,
             supplierId: supplierId,
+            bankAccountId: bankAccountId,
             amount: amount,
             paymentMethod: paymentMethod,
             reference: reference,
@@ -11104,6 +13749,18 @@ class $$SupplierPaymentsTableFilterComposer
                 $state.db, $state.db.suppliers, joinBuilder, parentComposers)));
     return composer;
   }
+
+  $$BankAccountsTableFilterComposer get bankAccountId {
+    final $$BankAccountsTableFilterComposer composer = $state.composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.bankAccountId,
+        referencedTable: $state.db.bankAccounts,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder, parentComposers) =>
+            $$BankAccountsTableFilterComposer(ComposerState($state.db,
+                $state.db.bankAccounts, joinBuilder, parentComposers)));
+    return composer;
+  }
 }
 
 class $$SupplierPaymentsTableOrderingComposer
@@ -11155,6 +13812,18 @@ class $$SupplierPaymentsTableOrderingComposer
                 $state.db, $state.db.suppliers, joinBuilder, parentComposers)));
     return composer;
   }
+
+  $$BankAccountsTableOrderingComposer get bankAccountId {
+    final $$BankAccountsTableOrderingComposer composer = $state.composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.bankAccountId,
+        referencedTable: $state.db.bankAccounts,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder, parentComposers) =>
+            $$BankAccountsTableOrderingComposer(ComposerState($state.db,
+                $state.db.bankAccounts, joinBuilder, parentComposers)));
+    return composer;
+  }
 }
 
 typedef $$CustomerPaymentsTableCreateCompanionBuilder
@@ -11162,10 +13831,12 @@ typedef $$CustomerPaymentsTableCreateCompanionBuilder
   required String id,
   required String customerId,
   Value<String?> saleId,
+  Value<String?> bankAccountId,
   required double amount,
   required int paymentMethod,
   Value<String?> reference,
   Value<String?> notes,
+  Value<bool> isVoided,
   required DateTime createdAt,
   Value<int> rowid,
 });
@@ -11174,10 +13845,12 @@ typedef $$CustomerPaymentsTableUpdateCompanionBuilder
   Value<String> id,
   Value<String> customerId,
   Value<String?> saleId,
+  Value<String?> bankAccountId,
   Value<double> amount,
   Value<int> paymentMethod,
   Value<String?> reference,
   Value<String?> notes,
+  Value<bool> isVoided,
   Value<DateTime> createdAt,
   Value<int> rowid,
 });
@@ -11203,10 +13876,12 @@ class $$CustomerPaymentsTableTableManager extends RootTableManager<
             Value<String> id = const Value.absent(),
             Value<String> customerId = const Value.absent(),
             Value<String?> saleId = const Value.absent(),
+            Value<String?> bankAccountId = const Value.absent(),
             Value<double> amount = const Value.absent(),
             Value<int> paymentMethod = const Value.absent(),
             Value<String?> reference = const Value.absent(),
             Value<String?> notes = const Value.absent(),
+            Value<bool> isVoided = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
@@ -11214,10 +13889,12 @@ class $$CustomerPaymentsTableTableManager extends RootTableManager<
             id: id,
             customerId: customerId,
             saleId: saleId,
+            bankAccountId: bankAccountId,
             amount: amount,
             paymentMethod: paymentMethod,
             reference: reference,
             notes: notes,
+            isVoided: isVoided,
             createdAt: createdAt,
             rowid: rowid,
           ),
@@ -11225,10 +13902,12 @@ class $$CustomerPaymentsTableTableManager extends RootTableManager<
             required String id,
             required String customerId,
             Value<String?> saleId = const Value.absent(),
+            Value<String?> bankAccountId = const Value.absent(),
             required double amount,
             required int paymentMethod,
             Value<String?> reference = const Value.absent(),
             Value<String?> notes = const Value.absent(),
+            Value<bool> isVoided = const Value.absent(),
             required DateTime createdAt,
             Value<int> rowid = const Value.absent(),
           }) =>
@@ -11236,10 +13915,12 @@ class $$CustomerPaymentsTableTableManager extends RootTableManager<
             id: id,
             customerId: customerId,
             saleId: saleId,
+            bankAccountId: bankAccountId,
             amount: amount,
             paymentMethod: paymentMethod,
             reference: reference,
             notes: notes,
+            isVoided: isVoided,
             createdAt: createdAt,
             rowid: rowid,
           ),
@@ -11274,6 +13955,11 @@ class $$CustomerPaymentsTableFilterComposer
       builder: (column, joinBuilders) =>
           ColumnFilters(column, joinBuilders: joinBuilders));
 
+  ColumnFilters<bool> get isVoided => $state.composableBuilder(
+      column: $state.table.isVoided,
+      builder: (column, joinBuilders) =>
+          ColumnFilters(column, joinBuilders: joinBuilders));
+
   ColumnFilters<DateTime> get createdAt => $state.composableBuilder(
       column: $state.table.createdAt,
       builder: (column, joinBuilders) =>
@@ -11300,6 +13986,18 @@ class $$CustomerPaymentsTableFilterComposer
         builder: (joinBuilder, parentComposers) => $$SalesTableFilterComposer(
             ComposerState(
                 $state.db, $state.db.sales, joinBuilder, parentComposers)));
+    return composer;
+  }
+
+  $$BankAccountsTableFilterComposer get bankAccountId {
+    final $$BankAccountsTableFilterComposer composer = $state.composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.bankAccountId,
+        referencedTable: $state.db.bankAccounts,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder, parentComposers) =>
+            $$BankAccountsTableFilterComposer(ComposerState($state.db,
+                $state.db.bankAccounts, joinBuilder, parentComposers)));
     return composer;
   }
 }
@@ -11332,6 +14030,11 @@ class $$CustomerPaymentsTableOrderingComposer
       builder: (column, joinBuilders) =>
           ColumnOrderings(column, joinBuilders: joinBuilders));
 
+  ColumnOrderings<bool> get isVoided => $state.composableBuilder(
+      column: $state.table.isVoided,
+      builder: (column, joinBuilders) =>
+          ColumnOrderings(column, joinBuilders: joinBuilders));
+
   ColumnOrderings<DateTime> get createdAt => $state.composableBuilder(
       column: $state.table.createdAt,
       builder: (column, joinBuilders) =>
@@ -11360,6 +14063,18 @@ class $$CustomerPaymentsTableOrderingComposer
                 $state.db, $state.db.sales, joinBuilder, parentComposers)));
     return composer;
   }
+
+  $$BankAccountsTableOrderingComposer get bankAccountId {
+    final $$BankAccountsTableOrderingComposer composer = $state.composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.bankAccountId,
+        referencedTable: $state.db.bankAccounts,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder, parentComposers) =>
+            $$BankAccountsTableOrderingComposer(ComposerState($state.db,
+                $state.db.bankAccounts, joinBuilder, parentComposers)));
+    return composer;
+  }
 }
 
 typedef $$ExpensesTableCreateCompanionBuilder = ExpensesCompanion Function({
@@ -11367,6 +14082,7 @@ typedef $$ExpensesTableCreateCompanionBuilder = ExpensesCompanion Function({
   required int category,
   required double amount,
   required String description,
+  Value<String?> bankAccountId,
   required int paymentMethod,
   Value<String?> reference,
   Value<bool> isVoided,
@@ -11378,6 +14094,7 @@ typedef $$ExpensesTableUpdateCompanionBuilder = ExpensesCompanion Function({
   Value<int> category,
   Value<double> amount,
   Value<String> description,
+  Value<String?> bankAccountId,
   Value<int> paymentMethod,
   Value<String?> reference,
   Value<bool> isVoided,
@@ -11406,6 +14123,7 @@ class $$ExpensesTableTableManager extends RootTableManager<
             Value<int> category = const Value.absent(),
             Value<double> amount = const Value.absent(),
             Value<String> description = const Value.absent(),
+            Value<String?> bankAccountId = const Value.absent(),
             Value<int> paymentMethod = const Value.absent(),
             Value<String?> reference = const Value.absent(),
             Value<bool> isVoided = const Value.absent(),
@@ -11417,6 +14135,7 @@ class $$ExpensesTableTableManager extends RootTableManager<
             category: category,
             amount: amount,
             description: description,
+            bankAccountId: bankAccountId,
             paymentMethod: paymentMethod,
             reference: reference,
             isVoided: isVoided,
@@ -11428,6 +14147,7 @@ class $$ExpensesTableTableManager extends RootTableManager<
             required int category,
             required double amount,
             required String description,
+            Value<String?> bankAccountId = const Value.absent(),
             required int paymentMethod,
             Value<String?> reference = const Value.absent(),
             Value<bool> isVoided = const Value.absent(),
@@ -11439,6 +14159,7 @@ class $$ExpensesTableTableManager extends RootTableManager<
             category: category,
             amount: amount,
             description: description,
+            bankAccountId: bankAccountId,
             paymentMethod: paymentMethod,
             reference: reference,
             isVoided: isVoided,
@@ -11490,6 +14211,18 @@ class $$ExpensesTableFilterComposer
       column: $state.table.createdAt,
       builder: (column, joinBuilders) =>
           ColumnFilters(column, joinBuilders: joinBuilders));
+
+  $$BankAccountsTableFilterComposer get bankAccountId {
+    final $$BankAccountsTableFilterComposer composer = $state.composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.bankAccountId,
+        referencedTable: $state.db.bankAccounts,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder, parentComposers) =>
+            $$BankAccountsTableFilterComposer(ComposerState($state.db,
+                $state.db.bankAccounts, joinBuilder, parentComposers)));
+    return composer;
+  }
 }
 
 class $$ExpensesTableOrderingComposer
@@ -11534,12 +14267,25 @@ class $$ExpensesTableOrderingComposer
       column: $state.table.createdAt,
       builder: (column, joinBuilders) =>
           ColumnOrderings(column, joinBuilders: joinBuilders));
+
+  $$BankAccountsTableOrderingComposer get bankAccountId {
+    final $$BankAccountsTableOrderingComposer composer = $state.composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.bankAccountId,
+        referencedTable: $state.db.bankAccounts,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder, parentComposers) =>
+            $$BankAccountsTableOrderingComposer(ComposerState($state.db,
+                $state.db.bankAccounts, joinBuilder, parentComposers)));
+    return composer;
+  }
 }
 
 typedef $$StockTransactionsTableCreateCompanionBuilder
     = StockTransactionsCompanion Function({
   required String id,
   required String productId,
+  Value<String?> variantId,
   required int type,
   required double quantity,
   required double unitPrice,
@@ -11553,6 +14299,7 @@ typedef $$StockTransactionsTableUpdateCompanionBuilder
     = StockTransactionsCompanion Function({
   Value<String> id,
   Value<String> productId,
+  Value<String?> variantId,
   Value<int> type,
   Value<double> quantity,
   Value<double> unitPrice,
@@ -11583,6 +14330,7 @@ class $$StockTransactionsTableTableManager extends RootTableManager<
           updateCompanionCallback: ({
             Value<String> id = const Value.absent(),
             Value<String> productId = const Value.absent(),
+            Value<String?> variantId = const Value.absent(),
             Value<int> type = const Value.absent(),
             Value<double> quantity = const Value.absent(),
             Value<double> unitPrice = const Value.absent(),
@@ -11595,6 +14343,7 @@ class $$StockTransactionsTableTableManager extends RootTableManager<
               StockTransactionsCompanion(
             id: id,
             productId: productId,
+            variantId: variantId,
             type: type,
             quantity: quantity,
             unitPrice: unitPrice,
@@ -11607,6 +14356,7 @@ class $$StockTransactionsTableTableManager extends RootTableManager<
           createCompanionCallback: ({
             required String id,
             required String productId,
+            Value<String?> variantId = const Value.absent(),
             required int type,
             required double quantity,
             required double unitPrice,
@@ -11619,6 +14369,7 @@ class $$StockTransactionsTableTableManager extends RootTableManager<
               StockTransactionsCompanion.insert(
             id: id,
             productId: productId,
+            variantId: variantId,
             type: type,
             quantity: quantity,
             unitPrice: unitPrice,
@@ -11685,6 +14436,19 @@ class $$StockTransactionsTableFilterComposer
                 $state.db, $state.db.products, joinBuilder, parentComposers)));
     return composer;
   }
+
+  $$ProductVariantsTableFilterComposer get variantId {
+    final $$ProductVariantsTableFilterComposer composer =
+        $state.composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.variantId,
+            referencedTable: $state.db.productVariants,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder, parentComposers) =>
+                $$ProductVariantsTableFilterComposer(ComposerState($state.db,
+                    $state.db.productVariants, joinBuilder, parentComposers)));
+    return composer;
+  }
 }
 
 class $$StockTransactionsTableOrderingComposer
@@ -11739,6 +14503,19 @@ class $$StockTransactionsTableOrderingComposer
         builder: (joinBuilder, parentComposers) =>
             $$ProductsTableOrderingComposer(ComposerState(
                 $state.db, $state.db.products, joinBuilder, parentComposers)));
+    return composer;
+  }
+
+  $$ProductVariantsTableOrderingComposer get variantId {
+    final $$ProductVariantsTableOrderingComposer composer =
+        $state.composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.variantId,
+            referencedTable: $state.db.productVariants,
+            getReferencedColumn: (t) => t.id,
+            builder: (joinBuilder, parentComposers) =>
+                $$ProductVariantsTableOrderingComposer(ComposerState($state.db,
+                    $state.db.productVariants, joinBuilder, parentComposers)));
     return composer;
   }
 }
@@ -12759,8 +15536,12 @@ class $AppDatabaseManager {
       $$SuppliersTableTableManager(_db, _db.suppliers);
   $$ProductsTableTableManager get products =>
       $$ProductsTableTableManager(_db, _db.products);
+  $$ProductVariantsTableTableManager get productVariants =>
+      $$ProductVariantsTableTableManager(_db, _db.productVariants);
   $$CustomersTableTableManager get customers =>
       $$CustomersTableTableManager(_db, _db.customers);
+  $$BankAccountsTableTableManager get bankAccounts =>
+      $$BankAccountsTableTableManager(_db, _db.bankAccounts);
   $$SalesTableTableManager get sales =>
       $$SalesTableTableManager(_db, _db.sales);
   $$SaleItemsTableTableManager get saleItems =>

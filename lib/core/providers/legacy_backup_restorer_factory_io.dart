@@ -13,4 +13,13 @@ LegacyBackupRestorer createLegacyBackupRestorer(
       documentsDirectoryProvider: getApplicationDocumentsDirectory,
       closeDatabase: lifecycle.closeCurrent,
       reopenDatabase: lifecycle.reopenCurrent,
+      currentDatabaseProvider: () => lifecycle.currentDatabase,
+      afterRestore: () async {
+        final database = lifecycle.currentDatabase;
+        await database.transaction(
+          () => database.customStatement(
+            'UPDATE bank_accounts SET requires_reentry = 1',
+          ),
+        );
+      },
     );

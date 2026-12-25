@@ -1,5 +1,7 @@
 # WM_APP Backend Audit
 
+> **Historical baseline audit (2026-10-15).** Findings below describe the source at that date. Mission 04 has since repaired several listed P0 issues, including staged backup validation/rollback and salted Argon2id PIN storage with valid legacy migration. Check `COMPLETION_AUDIT.md` and `DEVELOPMENT_STATE.md` before treating any finding or recommendation below as current.
+
 Audit date: 2026-10-15  
 Scope: current workspace source, `PRD/PRD_APP.txt` sections 1–58, existing tests, and Codebase Memory. No production application code was changed. A focused test-only file was added at `test/backend_integrity_audit_test.dart`; its execution is pending because Flutter commands did not return output in this environment.
 

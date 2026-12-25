@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,23 +8,31 @@ import 'package:wm_app/core/theme/app_colors.dart';
 import 'package:wm_app/core/providers/repository_providers.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
-  const SplashScreen({super.key});
+  const SplashScreen({
+    super.key,
+    this.minimumDisplayDuration = const Duration(seconds: 2),
+  });
+
+  final Duration minimumDisplayDuration;
 
   @override
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
 class _SplashScreenState extends ConsumerState<SplashScreen> {
+  Timer? _minimumDisplayTimer;
   bool _storageError = false;
 
   @override
   void initState() {
     super.initState();
-    _initialize();
+    _minimumDisplayTimer = Timer(widget.minimumDisplayDuration, () {
+      _minimumDisplayTimer = null;
+      unawaited(_initialize());
+    });
   }
 
   Future<void> _initialize() async {
-    await Future.delayed(const Duration(seconds: 2));
     if (!mounted) return;
 
     try {
@@ -50,6 +60,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   void _retryInitialization() {
     setState(() => _storageError = false);
     _initialize();
+  }
+
+  @override
+  void dispose() {
+    _minimumDisplayTimer?.cancel();
+    super.dispose();
   }
 
   @override

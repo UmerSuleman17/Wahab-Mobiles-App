@@ -1,6 +1,10 @@
+import 'dart:ffi';
+import 'dart:io';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/open.dart' as sqlite_open;
 import 'package:wm_app/core/constants/enums.dart';
 import 'package:wm_app/core/database/app_database.dart';
 import 'package:wm_app/core/errors/app_exception.dart';
@@ -8,6 +12,14 @@ import 'package:wm_app/data/models/models.dart';
 import 'package:wm_app/services/sale_service.dart';
 
 void main() {
+  if (Platform.isWindows) {
+    // The Flutter test host does not load the app's bundled SQLite plugin.
+    sqlite_open.open.overrideFor(
+      sqlite_open.OperatingSystem.windows,
+      () => DynamicLibrary.open('winsqlite3.dll'),
+    );
+  }
+
   late AppDatabase database;
   late SaleService saleService;
 
@@ -75,7 +87,9 @@ void main() {
 
     await expectLater(
       saleService.createCashSale(
-        const [LineItemInput(productId: 'product-1', quantity: 2, unitPrice: 10)],
+        const [
+          LineItemInput(productId: 'product-1', quantity: 2, unitPrice: 10)
+        ],
         PaymentMethod.cash,
       ),
       throwsA(isA<InsufficientStockException>()),

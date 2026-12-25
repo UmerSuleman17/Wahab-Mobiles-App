@@ -2,8 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:wm_app/core/providers/database_provider.dart';
+import 'package:wm_app/core/providers/repository_providers.dart';
 import 'package:wm_app/services/auth_service.dart';
+import 'package:wm_app/services/category_service.dart';
 import 'package:wm_app/services/inventory_service.dart';
+import 'package:wm_app/services/product_service.dart';
+import 'package:wm_app/services/product_variant_service.dart';
 import 'package:wm_app/services/sale_service.dart';
 import 'package:wm_app/services/purchase_service.dart';
 import 'package:wm_app/services/supplier_payment_service.dart';
@@ -19,12 +23,32 @@ import 'package:wm_app/services/reminder_service.dart';
 
 part 'service_providers.g.dart';
 
+final categoryServiceProvider = Provider<CategoryService>(
+  (ref) => CategoryService(
+    ref.watch(appDatabaseProvider),
+    categories: ref.watch(categoryRepositoryProvider),
+  ),
+);
+
 @Riverpod(keepAlive: true)
-AuthService authService(Ref ref) => AuthService(ref.watch(appDatabaseProvider));
+AuthService authService(Ref ref) =>
+    AuthService(ref.watch(authRepositoryProvider));
 
 @Riverpod(keepAlive: true)
 InventoryService inventoryService(Ref ref) =>
     InventoryService(ref.watch(appDatabaseProvider));
+
+@Riverpod(keepAlive: true)
+ProductService productService(Ref ref) =>
+    ProductService(ref.watch(appDatabaseProvider));
+
+final productVariantServiceProvider = Provider<ProductVariantService>(
+  (ref) => ProductVariantService(
+    ref.watch(appDatabaseProvider),
+    products: ref.watch(productRepositoryProvider),
+    variants: ref.watch(productVariantRepositoryProvider),
+  ),
+);
 
 @Riverpod(keepAlive: true)
 SaleService saleService(Ref ref) => SaleService(ref.watch(appDatabaseProvider));

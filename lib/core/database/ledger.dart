@@ -6,6 +6,7 @@ import 'package:wm_app/core/database/app_database.dart';
 import 'package:wm_app/core/errors/app_exception.dart';
 import 'package:wm_app/core/utils/id_generator.dart';
 import 'package:wm_app/core/utils/receipt_number_generator.dart';
+import 'package:wm_app/data/repositories/product_variant_repository.dart';
 
 /// Low-level write helpers shared by every business service.
 ///
@@ -32,6 +33,7 @@ class Ledger {
     required double delta,
     required StockTransactionType type,
     required double unitPrice,
+    String? variantId,
     String? referenceId,
     String? reason,
     bool allowNegative = false,
@@ -42,19 +44,35 @@ class Ledger {
         .getSingleOrNull();
     if (product == null) throw RecordNotFoundException('Product', productId);
 
-    final newQty = product.quantity + delta;
-    if (!allowNegative && newQty < 0) {
+    final variant = await ProductVariantRepository(_db).resolveForProduct(
+      product,
+      variantId: variantId,
+    );
+    final variantQty = variant.quantity + delta;
+    if (!allowNegative && variantQty < 0) {
       throw InsufficientStockException(
         productName: product.name,
-        available: product.quantity,
+        available: variant.quantity,
         requested: -delta,
       );
     }
 
     final now = at ?? DateTime.now();
+    await (_db.update(_db.productVariants)
+          ..where((row) => row.id.equals(variant.id)))
+        .write(ProductVariantsCompanion(
+      quantity: Value(variantQty),
+      updatedAt: Value(now),
+    ));
+    final totalQuantity = _db.productVariants.quantity.sum();
+    final aggregate = await (_db.selectOnly(_db.productVariants)
+          ..addColumns([totalQuantity])
+          ..where(_db.productVariants.productId.equals(productId)))
+        .map((row) => row.read(totalQuantity) ?? 0.0)
+        .getSingle();
     await (_db.update(_db.products)..where((t) => t.id.equals(productId)))
         .write(ProductsCompanion(
-      quantity: Value(newQty),
+      quantity: Value(aggregate),
       updatedAt: Value(now),
     ));
 
@@ -62,6 +80,7 @@ class Ledger {
           StockTransactionsCompanion.insert(
             id: IdGenerator.generate(),
             productId: productId,
+            variantId: Value(variant.id),
             type: type.index,
             quantity: delta,
             unitPrice: unitPrice,
@@ -72,7 +91,7 @@ class Ledger {
           ),
         );
 
-    return product.copyWith(quantity: newQty);
+    return product.copyWith(quantity: aggregate);
   }
 
   // ---------------------------------------------------------------------------

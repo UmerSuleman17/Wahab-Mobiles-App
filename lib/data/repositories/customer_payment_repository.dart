@@ -49,9 +49,11 @@ class CustomerPaymentRepository {
     final sumExpr = _db.customerPayments.amount.sum();
     final query = _db.selectOnly(_db.customerPayments)
       ..addColumns([sumExpr])
-      ..where(_db.customerPayments.customerId.equals(customerId));
+      ..where(_db.customerPayments.customerId.equals(customerId) &
+          _db.customerPayments.isVoided.equals(false));
 
-    final result = await query.map((row) => row.read(sumExpr)).getSingleOrNull();
+    final result =
+        await query.map((row) => row.read(sumExpr)).getSingleOrNull();
     return result ?? 0.0;
   }
 }

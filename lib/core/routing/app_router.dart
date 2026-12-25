@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'package:wm_app/core/providers/auth_session_provider.dart';
+import 'package:wm_app/core/providers/repository_providers.dart';
+import 'package:wm_app/core/routing/auth_route_guard.dart';
 import 'package:wm_app/features/splash/presentation/splash_screen.dart';
 import 'package:wm_app/features/auth/presentation/login_screen.dart';
 import 'package:wm_app/features/setup/presentation/setup_wizard_screen.dart';
@@ -20,6 +23,7 @@ import 'package:wm_app/features/sales/presentation/sale_list_screen.dart';
 import 'package:wm_app/features/sales/presentation/create_sale_screen.dart';
 import 'package:wm_app/features/sales/presentation/create_credit_sale_screen.dart';
 import 'package:wm_app/features/customers/presentation/customer_list_screen.dart';
+import 'package:wm_app/features/customers/presentation/add_edit_customer_screen.dart';
 import 'package:wm_app/features/customers/presentation/customer_detail_screen.dart';
 import 'package:wm_app/features/customers/presentation/customer_payment_screen.dart';
 import 'package:wm_app/features/suppliers/presentation/supplier_list_screen.dart';
@@ -40,6 +44,8 @@ import 'package:wm_app/features/reports/presentation/report_detail_screen.dart';
 import 'package:wm_app/features/settings/presentation/settings_screen.dart';
 import 'package:wm_app/features/settings/presentation/backup_restore_screen.dart';
 import 'package:wm_app/features/settings/presentation/whatsapp_settings_screen.dart';
+import 'package:wm_app/features/settings/presentation/bank_accounts_screen.dart';
+import 'package:wm_app/features/settings/presentation/category_management_screen.dart';
 import 'package:wm_app/core/widgets/app_scaffold.dart';
 
 part 'app_router.g.dart';
@@ -52,6 +58,22 @@ GoRouter appRouter(Ref ref) {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/',
+    redirect: (context, state) async {
+      final authRedirect = authRouteRedirect(
+        location: state.matchedLocation,
+        isAuthenticated: ref.read(authSessionProvider),
+      );
+      if (authRedirect != null) return authRedirect;
+
+      if (state.matchedLocation == '/setup') {
+        return completedSetupRouteRedirect(
+          location: state.matchedLocation,
+          isSetupComplete:
+              await ref.read(businessRepositoryProvider).isSetupComplete(),
+        );
+      }
+      return null;
+    },
     routes: [
       GoRoute(
         path: '/',
@@ -101,7 +123,9 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: '/products/add',
-        builder: (context, state) => const AddEditProductScreen(),
+        builder: (context, state) => AddEditProductScreen(
+          barcode: state.uri.queryParameters['barcode'],
+        ),
       ),
       GoRoute(
         path: '/products/:id',
@@ -117,7 +141,9 @@ GoRouter appRouter(Ref ref) {
       // Scanner
       GoRoute(
         path: '/scanner',
-        builder: (context, state) => const ScannerScreen(),
+        builder: (context, state) => ScannerScreen(
+          forSale: state.uri.queryParameters['forSale'] == '1',
+        ),
       ),
 
       // Stock
@@ -125,12 +151,14 @@ GoRouter appRouter(Ref ref) {
         path: '/stock-in',
         builder: (context, state) => StockInScreen(
           productId: state.uri.queryParameters['productId'],
+          variantId: state.uri.queryParameters['variantId'],
         ),
       ),
       GoRoute(
         path: '/stock-out',
         builder: (context, state) => StockOutScreen(
           productId: state.uri.queryParameters['productId'],
+          variantId: state.uri.queryParameters['variantId'],
         ),
       ),
       GoRoute(
@@ -168,6 +196,16 @@ GoRouter appRouter(Ref ref) {
       GoRoute(
         path: '/customers',
         builder: (context, state) => const CustomerListScreen(),
+      ),
+      GoRoute(
+        path: '/customers/add',
+        builder: (context, state) => const AddEditCustomerScreen(),
+      ),
+      GoRoute(
+        path: '/customers/:id/edit',
+        builder: (context, state) => AddEditCustomerScreen(
+          customerId: state.pathParameters['id'],
+        ),
       ),
       GoRoute(
         path: '/customers/:id',
@@ -218,7 +256,9 @@ GoRouter appRouter(Ref ref) {
       // Cash
       GoRoute(
         path: '/cash/close',
-        builder: (context, state) => const CashCloseScreen(),
+        builder: (context, state) => CashCloseScreen(
+          date: state.extra is DateTime ? state.extra! as DateTime : null,
+        ),
       ),
 
       // Receipts
@@ -258,6 +298,14 @@ GoRouter appRouter(Ref ref) {
       GoRoute(
         path: '/settings/whatsapp',
         builder: (context, state) => const WhatsappSettingsScreen(),
+      ),
+      GoRoute(
+        path: '/settings/bank-accounts',
+        builder: (context, state) => const BankAccountsScreen(),
+      ),
+      GoRoute(
+        path: '/settings/categories',
+        builder: (context, state) => const CategoryManagementScreen(),
       ),
     ],
   );

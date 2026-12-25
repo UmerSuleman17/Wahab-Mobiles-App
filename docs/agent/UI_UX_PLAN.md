@@ -1,5 +1,7 @@
 # WM_APP UI/UX Plan
 
+> Historical baseline snapshot (2026-10-15). This screen inventory and its workflow descriptions predate Missions 04–07 and do not represent current implementation state. Verify current routes and behavior in source and `docs/agent/COMPLETION_AUDIT.md` before planning work.
+
 Updated 2026-10-15 from the current source tree, PRD, and backend audit. This plan covers the design-system foundation and Dashboard responsive presentation sizing only. Feature workflows remain at their audited baseline until a later bounded loop is cleared by backend readiness.
 
 ## Product direction

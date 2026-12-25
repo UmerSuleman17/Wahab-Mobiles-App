@@ -24,12 +24,15 @@ class ReceiptService {
 
   Future<ReceiptData?> getReceiptData(String receiptId) async {
     final receipt = await (_db.select(_db.receipts)
-          ..where((t) => t.id.equals(receiptId) | t.receiptNumber.equals(receiptId)))
+          ..where((t) =>
+              t.id.equals(receiptId) | t.receiptNumber.equals(receiptId)))
         .getSingleOrNull();
     if (receipt == null) return null;
 
-    final business = await (_db.select(_db.businessEntries)..limit(1)).getSingleOrNull();
-    final settings = await (_db.select(_db.receiptSettings)..limit(1)).getSingleOrNull();
+    final business =
+        await (_db.select(_db.businessEntries)..limit(1)).getSingleOrNull();
+    final settings =
+        await (_db.select(_db.receiptSettings)..limit(1)).getSingleOrNull();
 
     final type = ReceiptType.values[receipt.type];
 
@@ -46,14 +49,20 @@ class ReceiptService {
             _db.products,
             _db.products.id.equalsExp(_db.saleItems.productId),
           ),
+          leftOuterJoin(
+            _db.productVariants,
+            _db.productVariants.id.equalsExp(_db.saleItems.variantId),
+          ),
         ]).get();
 
         final items = itemRows.map((row) {
           final item = row.readTable(_db.saleItems);
           final product = row.readTableOrNull(_db.products);
+          final variant = row.readTableOrNull(_db.productVariants);
           return LineItemView(
             productId: item.productId,
             productName: product?.name ?? 'Unknown Item',
+            variant: variant,
             quantity: item.quantity,
             unitPrice: item.unitPrice,
             total: item.total,
@@ -103,14 +112,20 @@ class ReceiptService {
             _db.products,
             _db.products.id.equalsExp(_db.purchaseItems.productId),
           ),
+          leftOuterJoin(
+            _db.productVariants,
+            _db.productVariants.id.equalsExp(_db.purchaseItems.variantId),
+          ),
         ]).get();
 
         final items = itemRows.map((row) {
           final item = row.readTable(_db.purchaseItems);
           final product = row.readTableOrNull(_db.products);
+          final variant = row.readTableOrNull(_db.productVariants);
           return LineItemView(
             productId: item.productId,
             productName: product?.name ?? 'Unknown Item',
+            variant: variant,
             quantity: item.quantity,
             unitPrice: item.unitPrice,
             total: item.total,
@@ -139,7 +154,8 @@ class ReceiptService {
               ? PaymentMethod.values[purchase.paymentMethod]
               : PaymentMethod.cash,
           amountPaid: purchase?.amountPaid,
-          balanceDue: purchase != null ? (purchase.total - purchase.amountPaid) : null,
+          balanceDue:
+              purchase != null ? (purchase.total - purchase.amountPaid) : null,
           partyLabel: 'Supplier',
           partyName: supplier?.name,
           partyPhone: supplier?.phone,
@@ -210,7 +226,7 @@ class ReceiptService {
           partyName: customer?.name,
           partyPhone: customer?.phone,
           notes: cp?.notes,
-          isVoided: false,
+          isVoided: cp?.isVoided ?? false,
         );
     }
   }

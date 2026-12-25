@@ -8,24 +8,35 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 import 'package:wm_app/core/backup/legacy_backup_restorer.dart';
 import 'package:wm_app/core/constants/app_constants.dart';
+import 'package:wm_app/core/constants/enums.dart';
 import 'package:wm_app/core/database/app_database.dart';
+import 'package:wm_app/core/database/ledger.dart';
 import 'package:wm_app/core/errors/app_exception.dart';
 
 class BackupService implements LegacyBackupRestorer {
+  static const _minimumSupportedSchemaVersion = 4;
+
   BackupService(
-    this._db, {
+    AppDatabase database, {
     Future<Directory> Function()? documentsDirectoryProvider,
     Future<void> Function()? closeDatabase,
     Future<void> Function()? reopenDatabase,
-  })  : _documentsDirectoryProvider =
+    Future<void> Function()? afterRestore,
+    AppDatabase Function()? currentDatabaseProvider,
+  })  : _db = database,
+        _currentDatabaseProvider = currentDatabaseProvider ?? (() => database),
+        _documentsDirectoryProvider =
             documentsDirectoryProvider ?? getApplicationDocumentsDirectory,
         _closeDatabase = closeDatabase,
-        _reopenDatabase = reopenDatabase;
+        _reopenDatabase = reopenDatabase,
+        _afterRestore = afterRestore;
 
   final AppDatabase _db;
+  final AppDatabase Function() _currentDatabaseProvider;
   final Future<Directory> Function() _documentsDirectoryProvider;
   final Future<void> Function()? _closeDatabase;
   final Future<void> Function()? _reopenDatabase;
+  final Future<void> Function()? _afterRestore;
   Future<List<String>>? _expectedSchemaSignatures;
 
   static const _schemaQuery =
@@ -86,7 +97,8 @@ class BackupService implements LegacyBackupRestorer {
       }
 
       await backupFile.copy(stagingFile.path);
-      if (!await validateBackup(stagingFile.path)) {
+      await _upgradeStagedCandidate(stagingFile);
+      if (!await _validateCurrentBackup(stagingFile.path)) {
         throw const InvalidBackupException();
       }
       if (closeDatabase == null || reopenDatabase == null) {
@@ -106,9 +118,19 @@ class BackupService implements LegacyBackupRestorer {
       candidateInstalled = true;
       await reopenDatabase();
       databaseClosed = false;
-      if (!await validateBackup(dbFile.path)) {
+      if (!await _validateCurrentBackup(dbFile.path)) {
         throw const InvalidBackupException();
       }
+      await _afterRestore?.call();
+      final restoredDatabase = _currentDatabaseProvider();
+      await restoredDatabase.transaction(
+        () => Ledger(restoredDatabase).audit(
+          action: AuditAction.restore,
+          entityType: AuditEntityType.backup,
+          entityId: 'native',
+          newValue: 'Native database backup restored.',
+        ),
+      );
 
       if (previousDatabaseSaved) await rollbackFile.delete();
       _audit('Backup restore completed.');
@@ -179,6 +201,61 @@ class BackupService implements LegacyBackupRestorer {
 
   @override
   Future<bool> validateBackup(String filePath) async {
+    final file = File(filePath);
+    if (!await file.exists()) return false;
+
+    Directory? validationDirectory;
+    try {
+      validationDirectory = await Directory.systemTemp.createTemp(
+        'wm-backup-validate-',
+      );
+      final stagedFile = File(
+          '${validationDirectory.path}${Platform.pathSeparator}candidate.db');
+      await file.copy(stagedFile.path);
+      await _upgradeStagedCandidate(stagedFile);
+      return await _validateCurrentBackup(stagedFile.path);
+    } on Object {
+      return false;
+    } finally {
+      if (validationDirectory != null && await validationDirectory.exists()) {
+        try {
+          await validationDirectory.delete(recursive: true);
+        } on Object {
+          // A validation-only copy is disposable; a cleanup failure does not
+          // change whether the user's source backup passed validation.
+        }
+      }
+    }
+  }
+
+  Future<void> _upgradeStagedCandidate(File file) async {
+    sqlite.Database? source;
+    int version;
+    try {
+      source = sqlite.sqlite3.open(file.path, mode: sqlite.OpenMode.readOnly);
+      version = source.userVersion;
+    } on Object {
+      throw const InvalidBackupException();
+    } finally {
+      source?.dispose();
+    }
+
+    if (version < _minimumSupportedSchemaVersion ||
+        version >= _db.schemaVersion) {
+      return;
+    }
+
+    final candidate = AppDatabase(NativeDatabase(file));
+    try {
+      await candidate.customSelect('SELECT 1').get();
+    } on Object {
+      throw const InvalidBackupException();
+    } finally {
+      await candidate.close();
+    }
+  }
+
+  Future<bool> _validateCurrentBackup(String filePath) async {
     final file = File(filePath);
     if (!await file.exists()) return false;
 

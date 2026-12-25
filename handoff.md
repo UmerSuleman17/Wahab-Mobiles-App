@@ -1,8 +1,17 @@
 # WM_APP Developer & Agent Handoff Document
 
-> **Last Updated:** October 2026  
-> **Target Audience:** Incoming AI Agents and Software Engineers  
-> **Status:** Architecture, Database, Repositories, and Business Services complete. UI scaffolded (37 screens) but currently unlinked from services (mock data/stubs).
+> **Last Updated:** 2026-12-10
+> **Target Audience:** Incoming AI Agents and Software Engineers
+> **Status:** Historical bootstrap handoff. Its statement that the 37-screen UI is unlinked/mock is superseded by Mission 04 work and must not be used as current implementation status. The current source has 38 screens, with several persisted workflows and remaining gaps. Use `docs/agent/NEXT_TASK.md`, `DEVELOPMENT_STATE.md`, `PROJECT_CONTEXT.md`, and `COMPLETION_AUDIT.md` for the current checkpoint.
+
+## Current verified checkpoint (2026-12-10)
+
+- Mission 04 remains in progress; the app is not complete or release-ready. The full Flutter suite passes **388/388**. Focused analysis reports **No issues found**; whole-project analysis has **20 info-level lints** and no warnings/errors. Changed-file format reports **0 changed files**, and `git diff --check` exits 0.
+- Schema v9 adds database triggers for numeric type, finite-range, and domain sign checks. Signed cash/stock ledger values and the existing negative-stock setting remain valid. Schema v8 protects receipt links and v7 enforces normalized SKU/barcode uniqueness.
+- `flutter build web --no-pub` passes in **211.1s**. The local preview at `http://127.0.0.1:8899/` serves `/`, `/index.html`, `/main.dart.js`, and `/sqlite3.wasm` with HTTP 200; SQLite WASM uses `application/wasm`.
+- Settings category CRUD, native restore auditing, portable backup auditing, saved bank-account attribution, and the offline receipt PDF/print/share actions are implemented. Bank Transfer records the selected account only; it does not post bank balances or physical cash. WhatsApp reminders remain manual drafts.
+- The PRD status remains **1 PASS, 52 PARTIAL, 4 FAIL, 1 BLOCKED**. The §23 versus §§51–58 customer/credit scope conflict, legacy numeric-row audit and currency precision, missing automatic notifications, other incomplete workflows, and native platform/device/release acceptance remain open.
+- Never infer completion from the historical sections below; verify claims against current source and `docs/agent/DEVELOPMENT_STATE.md`, `NEXT_TASK.md`, `PROJECT_CONTEXT.md`, and `COMPLETION_AUDIT.md`.
 
 ---
 

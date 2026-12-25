@@ -2,6 +2,7 @@ import 'package:wm_app/core/constants/enums.dart';
 import 'package:wm_app/core/database/app_database.dart';
 import 'package:wm_app/core/database/ledger.dart';
 import 'package:wm_app/core/errors/app_exception.dart';
+import 'package:wm_app/data/repositories/product_variant_repository.dart';
 
 class StockAdjustmentService {
   StockAdjustmentService(this._db);
@@ -15,9 +16,12 @@ class StockAdjustmentService {
     bool increase,
     String reason, {
     String? notes,
+    String? variantId,
   }) async {
-    if (quantity <= 0) {
-      throw const InvalidAmountException('Adjustment quantity must be greater than zero');
+    if (!quantity.isFinite || quantity <= 0) {
+      throw const InvalidAmountException(
+        'Adjustment quantity must be finite and greater than zero',
+      );
     }
 
     await _db.transaction(() async {
@@ -32,12 +36,17 @@ class StockAdjustmentService {
       final reasonText = notes != null && notes.trim().isNotEmpty
           ? '$reason: ${notes.trim()}'
           : reason;
+      final variant = await ProductVariantRepository(_db).resolveForProduct(
+        product,
+        variantId: variantId,
+      );
 
       final updated = await _ledger.moveStock(
         productId: productId,
+        variantId: variant.id,
         delta: delta,
         type: StockTransactionType.adjustment,
-        unitPrice: product.purchasePrice,
+        unitPrice: variant.purchasePrice,
         reason: reasonText,
         allowNegative: await _ledger.allowNegativeStock(),
       );

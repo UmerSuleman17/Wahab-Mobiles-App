@@ -1,11 +1,11 @@
 {
     "schema_version": 2,
-    "commit": "",
-    "indexed_at": "2026-10-16T15:22:20Z",
+    "commit": "aab62421e114c500f0a3e585ee3fbd2c8d035beb",
+    "indexed_at": "2026-12-25T21:13:15Z",
     "project": "C-Users-DEEL-Desktop-WM_APP",
-    "nodes": 14902,
-    "edges": 51144,
-    "original_size": 83623936,
-    "compressed_size": 4848840,
-    "compression_level": 9
+    "nodes": 6255,
+    "edges": 27324,
+    "original_size": 26148864,
+    "compressed_size": 4437443,
+    "compression_level": 3
 }

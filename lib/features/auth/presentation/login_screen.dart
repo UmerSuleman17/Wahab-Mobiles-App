@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:wm_app/core/theme/app_colors.dart';
+import 'package:wm_app/core/providers/auth_session_provider.dart';
 import 'package:wm_app/core/providers/service_providers.dart';
+import 'package:wm_app/core/errors/app_exception.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -41,6 +43,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (!mounted) return;
 
       if (success) {
+        ref.read(authSessionProvider.notifier).state = true;
         context.go('/dashboard');
       } else {
         setState(() {
@@ -48,6 +51,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           _isLoading = false;
         });
       }
+    } on LoginLockedException catch (e) {
+      setState(() {
+        _error =
+            'Too many attempts. Try again in ${e.retryAfterSeconds} seconds.';
+        _isLoading = false;
+      });
     } catch (e) {
       setState(() {
         _error = 'Something went wrong. Please try again.';

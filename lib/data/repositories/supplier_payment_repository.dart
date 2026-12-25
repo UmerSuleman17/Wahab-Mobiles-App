@@ -38,15 +38,6 @@ class SupplierPaymentRepository {
   Future<int> create(SupplierPaymentsCompanion payment) =>
       _db.into(_db.supplierPayments).insert(payment);
 
-  Future<void> voidPayment(String id) async {
-    await (_db.update(_db.supplierPayments)..where((t) => t.id.equals(id)))
-        .write(
-      const SupplierPaymentsCompanion(
-        isVoided: Value(true),
-      ),
-    );
-  }
-
   Future<double> getTotalPaid(String supplierId) async {
     final sumExpr = _db.supplierPayments.amount.sum();
     final query = _db.selectOnly(_db.supplierPayments)
@@ -54,7 +45,8 @@ class SupplierPaymentRepository {
       ..where(_db.supplierPayments.supplierId.equals(supplierId) &
           _db.supplierPayments.isVoided.equals(false));
 
-    final result = await query.map((row) => row.read(sumExpr)).getSingleOrNull();
+    final result =
+        await query.map((row) => row.read(sumExpr)).getSingleOrNull();
     return result ?? 0.0;
   }
 }

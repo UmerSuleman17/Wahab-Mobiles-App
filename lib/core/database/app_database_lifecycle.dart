@@ -9,6 +9,8 @@ class AppDatabaseLifecycle extends StateNotifier<AppDatabase> {
   final AppDatabase Function() _createDatabase;
   bool _isClosed = false;
 
+  AppDatabase get currentDatabase => state;
+
   Future<void> closeCurrent() async {
     if (_isClosed) return;
     await state.close();

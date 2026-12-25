@@ -23,10 +23,6 @@ class InventoryRepository {
         .get();
   }
 
-  Future<int> recordStockTransaction(StockTransactionsCompanion transaction) {
-    return _db.into(_db.stockTransactions).insert(transaction);
-  }
-
   Future<List<StockTransaction>> getTransactionsByType(int type) {
     return (_db.select(_db.stockTransactions)
           ..where((t) => t.type.equals(type))

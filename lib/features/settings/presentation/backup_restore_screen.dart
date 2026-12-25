@@ -71,10 +71,13 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
   }
 
   Future<void> _exportBackup() async {
+    final passphrase = await _requestBackupPassphrase(confirm: true);
+    if (!mounted || passphrase == null) return;
     setState(() => _busy = true);
     try {
-      final bytes =
-          await ref.read(portableBackupServiceProvider).exportBackup();
+      final bytes = await ref
+          .read(portableBackupServiceProvider)
+          .exportBackup(passphrase: passphrase);
       final timestamp = DateTime.now().toUtc();
       final stamp = DateFormat('yyyyMMdd_HHmmss').format(timestamp);
       final saved = await ref
@@ -83,7 +86,9 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
       if (!mounted) return;
       if (saved) {
         setState(() => _lastBackupAt = timestamp);
-        _showMessage('Backup file created. Store it somewhere private.');
+        _showMessage(
+          'Encrypted backup created. Keep its passphrase; it cannot be reset.',
+        );
       }
     } on Object {
       if (mounted) _showMessage('Backup could not be created.');
@@ -113,11 +118,18 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
       return;
     }
 
-    final PortableBackupSummary summary;
+    PortableBackupSummary summary;
     try {
-      summary = ref.read(portableBackupServiceProvider).inspectBackup(bytes);
+      final service = ref.read(portableBackupServiceProvider);
+      try {
+        summary = await service.inspectBackup(bytes);
+      } on BackupPassphraseRequiredException {
+        final passphrase = await _requestBackupPassphrase(confirm: false);
+        if (!mounted || passphrase == null) return;
+        summary = await service.inspectBackup(bytes, passphrase: passphrase);
+      }
     } on Object {
-      _showMessage('Backup could not be read. Choose a valid WM_APP backup.');
+      _showMessage('Backup could not be decrypted or is damaged.');
       return;
     }
 
@@ -162,6 +174,9 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
     final exportedAt =
         DateFormat.yMMMd().add_jm().format(summary.exportedAtUtc.toLocal());
     final recordLabel = totalRows == 1 ? 'record' : 'records';
+    final securityNote = summary.isEncrypted
+        ? 'This backup is encrypted.'
+        : 'This older backup is not encrypted. Restore only a file you trust.';
     return showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -170,7 +185,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
           'File: $fileName\n'
           'Exported: $exportedAt\n'
           'Contains $totalRows $recordLabel across '
-          '${summary.rowCounts.length} tables. '
+          '${summary.rowCounts.length} tables. $securityNote '
           'Restoring replaces all current business data.',
         ),
         actions: [
@@ -183,6 +198,73 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
             child: const Text('Replace data'),
           ),
         ],
+      ),
+    );
+  }
+
+  Future<String?> _requestBackupPassphrase({
+    required bool confirm,
+  }) async {
+    var passphrase = '';
+    var confirmation = '';
+    String? error;
+    return showDialog<String>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(confirm ? 'Encrypt backup' : 'Unlock backup'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                key: const ValueKey('backup-passphrase'),
+                obscureText: true,
+                autofocus: true,
+                onChanged: (value) => passphrase = value,
+                decoration: const InputDecoration(
+                  labelText: 'Backup passphrase',
+                  helperText: 'Use at least 12 characters. It is not saved.',
+                ),
+              ),
+              if (confirm)
+                TextField(
+                  key: const ValueKey('backup-passphrase-confirm'),
+                  obscureText: true,
+                  onChanged: (value) => confirmation = value,
+                  decoration: const InputDecoration(
+                    labelText: 'Confirm passphrase',
+                  ),
+                ),
+              if (error != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  error!,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (passphrase.length < 12) {
+                  setDialogState(() => error = 'Use at least 12 characters.');
+                } else if (confirm && passphrase != confirmation) {
+                  setDialogState(() => error = 'Passphrases do not match.');
+                } else {
+                  Navigator.pop(dialogContext, passphrase);
+                }
+              },
+              child: const Text('Continue'),
+            ),
+          ],
+        ),
       ),
     );
   }

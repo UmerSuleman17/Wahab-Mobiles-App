@@ -2,14 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:wm_app/core/constants/enums.dart';
 import 'package:wm_app/core/routing/app_router.dart';
 import 'package:wm_app/core/theme/app_colors.dart';
 import 'package:wm_app/core/theme/app_theme.dart';
 import 'package:wm_app/core/widgets/app_scaffold.dart';
 import 'package:wm_app/core/widgets/summary_card.dart';
 import 'package:wm_app/features/dashboard/presentation/dashboard_screen.dart';
+import 'package:wm_app/features/dashboard/providers/dashboard_providers.dart';
 import 'package:wm_app/features/inventory/presentation/inventory_screen.dart';
 import 'package:wm_app/features/products/presentation/product_list_screen.dart';
+import 'package:wm_app/features/products/providers/product_providers.dart';
+import 'package:wm_app/data/models/models.dart';
+import 'package:wm_app/services/report_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -92,8 +97,8 @@ void main() {
       ]) {
         _setViewport(tester, size);
         await tester.pumpWidget(
-          ProviderScope(
-            child: MaterialApp(
+          _dashboardScope(
+            MaterialApp(
               theme: AppTheme.lightTheme,
               home: const DashboardScreen(),
             ),
@@ -109,8 +114,8 @@ void main() {
     ) async {
       _setViewport(tester, const Size(390, 844));
       await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
+        _dashboardScope(
+          MaterialApp(
             theme: AppTheme.lightTheme,
             home: const MediaQuery(
               data: MediaQueryData(textScaler: TextScaler.linear(2)),
@@ -123,23 +128,64 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('dashboard labels disconnected data and avoids fake totals', (
+    testWidgets('dashboard shows saved metrics and honest empty activity', (
       tester,
     ) async {
       _setViewport(tester, const Size(390, 844));
       await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
+        _dashboardScope(
+          MaterialApp(
             theme: AppTheme.lightTheme,
             home: const DashboardScreen(),
           ),
         ),
       );
 
-      expect(find.text('Preview data'), findsOneWidget);
-      expect(find.text('PKR 0'), findsNothing);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Saved records'), findsOneWidget);
+      expect(find.text('PKR 150.00'), findsOneWidget);
+      expect(find.text('PKR 80.00'), findsOneWidget);
+      expect(find.text('PKR 100.00'), findsOneWidget);
       expect(find.textContaining('Activity Item'), findsNothing);
       expect(find.text('No recent activity yet'), findsOneWidget);
+    });
+
+    testWidgets('dashboard lists the latest saved activity', (tester) async {
+      _setViewport(tester, const Size(390, 844));
+      await tester.pumpWidget(
+        _dashboardScope(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const DashboardScreen(),
+          ),
+          summary: DashboardSummary(
+            salesToday: const SalesReportData(totalSales: 100, count: 1),
+            expensesToday: const ExpenseReportData(totalExpenses: 0, count: 0),
+            expectedCash: 100,
+            supplierDue: 0,
+            productCount: 1,
+            unitsOnHand: 2,
+            lowStockCount: 0,
+            outOfStockCount: 0,
+            recentActivity: [
+              TransactionRecord(
+                id: 'sale-1',
+                type: TransactionType.sale,
+                title: 'Sale #R-100',
+                amount: 100,
+                date: DateTime(2026, 10, 27, 12),
+                paymentMethod: PaymentMethod.cash,
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sale #R-100'), findsOneWidget);
+      expect(find.textContaining('12:00 PM · Cash'), findsOneWidget);
+      expect(find.text('PKR 100.00'), findsNWidgets(3));
     });
 
     testWidgets('dashboard quick actions navigate to registered routes', (
@@ -184,7 +230,9 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        MaterialApp.router(theme: AppTheme.lightTheme, routerConfig: router),
+        _dashboardScope(
+          MaterialApp.router(theme: AppTheme.lightTheme, routerConfig: router),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -227,7 +275,9 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        MaterialApp.router(theme: AppTheme.lightTheme, routerConfig: router),
+        _dashboardScope(
+          MaterialApp.router(theme: AppTheme.lightTheme, routerConfig: router),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -237,8 +287,7 @@ void main() {
       expect(_currentPath(router), '/scanner');
     });
 
-    testWidgets('inventory and products identify illustrative rows as preview',
-        (
+    testWidgets('inventory and products use live empty states', (
       tester,
     ) async {
       for (final size in [
@@ -250,14 +299,28 @@ void main() {
           _setViewport(tester, size);
           await tester.pumpWidget(
             ProviderScope(
+              overrides: [
+                productListProvider.overrideWith((ref) async => []),
+                productCategoriesProvider.overrideWith((ref) async => []),
+                businessCurrencyProvider.overrideWith((ref) async => 'PKR'),
+              ],
               child: MaterialApp(
                 theme: AppTheme.lightTheme,
                 home: screen,
               ),
             ),
           );
+          await tester.pumpAndSettle();
 
-          expect(find.text('Preview data'), findsOneWidget, reason: '$size');
+          if (screen is InventoryScreen) {
+            expect(find.text('No products yet'), findsOneWidget,
+                reason: '$size');
+            expect(find.text('Preview data'), findsNothing, reason: '$size');
+          } else {
+            expect(find.text('No products yet'), findsOneWidget,
+                reason: '$size');
+            expect(find.text('Preview data'), findsNothing, reason: '$size');
+          }
           expect(tester.takeException(), isNull, reason: '$size');
         }
       }
@@ -266,6 +329,11 @@ void main() {
         _setViewport(tester, const Size(390, 844));
         await tester.pumpWidget(
           ProviderScope(
+            overrides: [
+              productListProvider.overrideWith((ref) async => []),
+              productCategoriesProvider.overrideWith((ref) async => []),
+              businessCurrencyProvider.overrideWith((ref) async => 'PKR'),
+            ],
             child: MaterialApp(
               theme: AppTheme.lightTheme,
               home: MediaQuery(
@@ -302,7 +370,17 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        MaterialApp.router(theme: AppTheme.lightTheme, routerConfig: router),
+        ProviderScope(
+          overrides: [
+            productListProvider.overrideWith((ref) async => []),
+            productCategoriesProvider.overrideWith((ref) async => []),
+            businessCurrencyProvider.overrideWith((ref) async => 'PKR'),
+          ],
+          child: MaterialApp.router(
+            theme: AppTheme.lightTheme,
+            routerConfig: router,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
       expect(find.byTooltip('Scan product'), findsOneWidget);
@@ -334,7 +412,15 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        MaterialApp.router(theme: AppTheme.lightTheme, routerConfig: router),
+        ProviderScope(
+          overrides: [
+            productListProvider.overrideWith((ref) async => []),
+          ],
+          child: MaterialApp.router(
+            theme: AppTheme.lightTheme,
+            routerConfig: router,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
       expect(find.byType(FloatingActionButton), findsNothing);
@@ -343,23 +429,24 @@ void main() {
       expect(_currentPath(router), '/products/add');
     });
 
-    testWidgets('low-stock placeholder uses the readable warning color', (
+    testWidgets('live low-stock count uses the readable warning color', (
       tester,
     ) async {
       _setViewport(tester, const Size(390, 844));
       await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
+        _dashboardScope(
+          MaterialApp(
             theme: AppTheme.lightTheme,
             home: const DashboardScreen(),
           ),
         ),
       );
+      await tester.pumpAndSettle();
 
       final count = tester.widget<Text>(find.byKey(
         const ValueKey('low-stock-value'),
       ));
-      expect(count.data, '—');
+      expect(count.data, '1');
       expect(count.style?.color, AppColors.warning);
     });
 
@@ -498,6 +585,29 @@ GoRouter _createShellHarness(List<String> shellPaths, String scannerPath) {
 
 String _currentPath(GoRouter router) =>
     router.routerDelegate.currentConfiguration.last.matchedLocation;
+
+Widget _dashboardScope(
+  Widget child, {
+  DashboardSummary summary = _dashboardPreviewSummary,
+}) =>
+    ProviderScope(
+      overrides: [
+        dashboardSummaryProvider.overrideWith((ref) async => summary),
+      ],
+      child: child,
+    );
+
+const _dashboardPreviewSummary = DashboardSummary(
+  salesToday: SalesReportData(totalSales: 150, count: 2),
+  expensesToday: ExpenseReportData(totalExpenses: 20, count: 1),
+  expectedCash: 80,
+  supplierDue: 100,
+  productCount: 2,
+  unitsOnHand: 3,
+  lowStockCount: 1,
+  outOfStockCount: 1,
+  recentActivity: [],
+);
 
 void _setViewport(WidgetTester tester, Size size) {
   tester.view.devicePixelRatio = 1;

@@ -9,13 +9,33 @@ class SaleRepository {
 
   final AppDatabase _db;
 
-  Future<List<Sale>> getAll() => (_db.select(_db.sales)
-        ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
-      .get();
+  Future<List<Sale>> getAll() =>
+      (_db.select(_db.sales)..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+          .get();
+
+  Stream<List<SaleHistoryEntry>> watchAllWithCustomers() {
+    final query = _db.select(_db.sales).join([
+      leftOuterJoin(
+        _db.customers,
+        _db.customers.id.equalsExp(_db.sales.customerId),
+      ),
+    ])
+      ..orderBy([OrderingTerm.desc(_db.sales.createdAt)]);
+
+    return query.watch().map(
+          (rows) => rows
+              .map(
+                (row) => (
+                  sale: row.readTable(_db.sales),
+                  customer: row.readTableOrNull(_db.customers),
+                ),
+              )
+              .toList(growable: false),
+        );
+  }
 
   Future<Sale> getById(String id) async {
-    final sale = await (_db.select(_db.sales)
-          ..where((t) => t.id.equals(id)))
+    final sale = await (_db.select(_db.sales)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
     if (sale == null) {
       throw RecordNotFoundException('Sale', id);
@@ -57,7 +77,9 @@ class SaleRepository {
           ..orderBy([(t) => OrderingTerm.asc(t.dueDate)]))
         .get();
 
-    return creditSales.where((s) => (s.total - s.amountReceived) > 0.009).toList();
+    return creditSales
+        .where((s) => (s.total - s.amountReceived) > 0.009)
+        .toList();
   }
 
   Future<int> createSale(SalesCompanion sale) =>
@@ -90,14 +112,6 @@ class SaleRepository {
     );
   }
 
-  Future<void> voidSale(String id) async {
-    await (_db.update(_db.sales)..where((t) => t.id.equals(id))).write(
-      const SalesCompanion(
-        isVoided: Value(true),
-      ),
-    );
-  }
-
   Future<double> getTodayTotal() async {
     final now = DateTime.now();
     final start = DateTime(now.year, now.month, now.day);
@@ -109,7 +123,8 @@ class SaleRepository {
       ..where(_db.sales.createdAt.isBetweenValues(start, end) &
           _db.sales.isVoided.equals(false));
 
-    final result = await query.map((row) => row.read(sumExpr)).getSingleOrNull();
+    final result =
+        await query.map((row) => row.read(sumExpr)).getSingleOrNull();
     return result ?? 0.0;
   }
 
@@ -124,14 +139,20 @@ class SaleRepository {
         _db.products,
         _db.products.id.equalsExp(_db.saleItems.productId),
       ),
+      leftOuterJoin(
+        _db.productVariants,
+        _db.productVariants.id.equalsExp(_db.saleItems.variantId),
+      ),
     ]).get();
 
     final items = itemRows.map((row) {
       final item = row.readTable(_db.saleItems);
       final product = row.readTableOrNull(_db.products);
+      final variant = row.readTableOrNull(_db.productVariants);
       return LineItemView(
         productId: item.productId,
         productName: product?.name ?? 'Unknown Product',
+        variant: variant,
         quantity: item.quantity,
         unitPrice: item.unitPrice,
         total: item.total,

@@ -12,6 +12,27 @@ class PurchaseRepository {
         ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
       .get();
 
+  Stream<List<PurchaseHistoryEntry>> watchAllWithSuppliers() {
+    final query = _db.select(_db.purchases).join([
+      innerJoin(
+        _db.suppliers,
+        _db.suppliers.id.equalsExp(_db.purchases.supplierId),
+      ),
+    ])
+      ..orderBy([OrderingTerm.desc(_db.purchases.createdAt)]);
+
+    return query.watch().map(
+          (rows) => rows
+              .map(
+                (row) => (
+                  purchase: row.readTable(_db.purchases),
+                  supplier: row.readTable(_db.suppliers),
+                ),
+              )
+              .toList(growable: false),
+        );
+  }
+
   Future<Purchase> getById(String id) async {
     final purchase = await (_db.select(_db.purchases)
           ..where((t) => t.id.equals(id)))
@@ -56,14 +77,6 @@ class PurchaseRepository {
   Future<List<PurchaseItem>> getItems(String purchaseId) =>
       getPurchaseItems(purchaseId);
 
-  Future<void> voidPurchase(String id) async {
-    await (_db.update(_db.purchases)..where((t) => t.id.equals(id))).write(
-      const PurchasesCompanion(
-        isVoided: Value(true),
-      ),
-    );
-  }
-
   Future<double> getTodayTotal() async {
     final now = DateTime.now();
     final start = DateTime(now.year, now.month, now.day);
@@ -75,7 +88,8 @@ class PurchaseRepository {
       ..where(_db.purchases.createdAt.isBetweenValues(start, end) &
           _db.purchases.isVoided.equals(false));
 
-    final result = await query.map((row) => row.read(sumExpr)).getSingleOrNull();
+    final result =
+        await query.map((row) => row.read(sumExpr)).getSingleOrNull();
     return result ?? 0.0;
   }
 
@@ -86,7 +100,8 @@ class PurchaseRepository {
       ..where(_db.purchases.supplierId.equals(supplierId) &
           _db.purchases.isVoided.equals(false));
 
-    final result = await query.map((row) => row.read(sumExpr)).getSingleOrNull();
+    final result =
+        await query.map((row) => row.read(sumExpr)).getSingleOrNull();
     return result ?? 0.0;
   }
 
@@ -101,14 +116,20 @@ class PurchaseRepository {
         _db.products,
         _db.products.id.equalsExp(_db.purchaseItems.productId),
       ),
+      leftOuterJoin(
+        _db.productVariants,
+        _db.productVariants.id.equalsExp(_db.purchaseItems.variantId),
+      ),
     ]).get();
 
     final items = itemRows.map((row) {
       final item = row.readTable(_db.purchaseItems);
       final product = row.readTableOrNull(_db.products);
+      final variant = row.readTableOrNull(_db.productVariants);
       return LineItemView(
         productId: item.productId,
         productName: product?.name ?? 'Unknown Product',
+        variant: variant,
         quantity: item.quantity,
         unitPrice: item.unitPrice,
         total: item.total,

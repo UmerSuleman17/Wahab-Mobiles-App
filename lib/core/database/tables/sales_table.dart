@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import 'package:wm_app/core/database/tables/bank_accounts_table.dart';
 import 'package:wm_app/core/database/tables/customers_table.dart';
 
 /// Table for storing sales transactions.
@@ -8,6 +9,9 @@ class Sales extends Table {
   TextColumn get receiptId => text().nullable()();
   TextColumn get customerId =>
       text().nullable().references(Customers, #id)();
+  TextColumn get bankAccountId => text()
+      .nullable()
+      .references(BankAccounts, #id, onDelete: KeyAction.restrict)();
   RealColumn get total => real()();
   RealColumn get discount => real().withDefault(const Constant(0))();
   RealColumn get amountReceived => real().withDefault(const Constant(0))();

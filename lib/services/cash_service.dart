@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:wm_app/core/constants/enums.dart';
 import 'package:wm_app/core/database/app_database.dart';
 import 'package:wm_app/core/database/ledger.dart';
+import 'package:wm_app/core/errors/app_exception.dart';
 import 'package:wm_app/core/utils/id_generator.dart';
 import 'package:wm_app/data/models/models.dart';
 
@@ -42,27 +43,27 @@ class CashService {
       final type = CashEntryType.values[entry.type];
       switch (type) {
         case CashEntryType.cashSale:
-          cashSales += entry.amount.abs();
+          cashSales += entry.amount;
           break;
         case CashEntryType.customerPayment:
-          customerCollections += entry.amount.abs();
+          customerCollections += entry.amount;
           break;
         case CashEntryType.otherIncome:
         case CashEntryType.cashDeposit:
-          otherIncome += entry.amount.abs();
+          otherIncome += entry.amount;
           break;
         case CashEntryType.cashPurchase:
-          cashPurchases += entry.amount.abs();
+          cashPurchases -= entry.amount;
           break;
         case CashEntryType.supplierPayment:
-          supplierPayments += entry.amount.abs();
+          supplierPayments -= entry.amount;
           break;
         case CashEntryType.expense:
         case CashEntryType.otherExpense:
-          expenses += entry.amount.abs();
+          expenses -= entry.amount;
           break;
         case CashEntryType.cashWithdrawal:
-          withdrawals += entry.amount.abs();
+          withdrawals -= entry.amount;
           break;
         case CashEntryType.adjustment:
         case CashEntryType.openingBalance:
@@ -96,30 +97,64 @@ class CashService {
     double actualAmount, {
     String? notes,
   }) async {
-    final businessDate = DateTime(date.year, date.month, date.day);
-    final summary = await getDailyCashSummary(businessDate);
-    final expected = summary.expectedClosing;
-    final diff = roundMoney(actualAmount - expected);
+    if (!actualAmount.isFinite || actualAmount < 0) {
+      throw const ValidationException(
+        'Actual cash count must be finite and zero or greater',
+      );
+    }
 
-    await _db.into(_db.cashClosings).insertOnConflictUpdate(
-          CashClosingsCompanion.insert(
-            id: IdGenerator.generate(),
-            businessDate: businessDate,
-            openingBalance: summary.openingBalance,
-            expectedClosing: expected,
-            actualClosing: actualAmount,
-            difference: diff,
+    final businessDate = DateTime(date.year, date.month, date.day);
+    final actual = roundMoney(actualAmount);
+
+    await _db.transaction(() async {
+      final summary = await getDailyCashSummary(businessDate);
+      final expected = roundMoney(summary.expectedClosing);
+      final diff = roundMoney(actual - expected);
+      final previous = await (_db.select(_db.cashClosings)
+            ..where((t) => t.businessDate.equals(businessDate)))
+          .getSingleOrNull();
+
+      final closedAt = DateTime.now();
+      if (previous == null) {
+        await _db.into(_db.cashClosings).insert(
+              CashClosingsCompanion.insert(
+                id: IdGenerator.generate(),
+                businessDate: businessDate,
+                openingBalance: summary.openingBalance,
+                expectedClosing: expected,
+                actualClosing: actual,
+                difference: diff,
+                notes: Value(notes),
+                createdAt: closedAt,
+              ),
+            );
+      } else {
+        await (_db.update(_db.cashClosings)
+              ..where((t) => t.id.equals(previous.id)))
+            .write(
+          CashClosingsCompanion(
+            openingBalance: Value(summary.openingBalance),
+            expectedClosing: Value(expected),
+            actualClosing: Value(actual),
+            difference: Value(diff),
             notes: Value(notes),
-            createdAt: DateTime.now(),
+            createdAt: Value(closedAt),
           ),
         );
+      }
 
-    await _ledger.audit(
-      action: AuditAction.create,
-      entityType: AuditEntityType.cashEntry,
-      entityId: businessDate.toIso8601String(),
-      newValue: 'Expected: $expected, Actual: $actualAmount, Diff: $diff',
-    );
+      await _ledger.audit(
+        action: previous == null ? AuditAction.create : AuditAction.update,
+        entityType: AuditEntityType.cashEntry,
+        entityId: businessDate.toIso8601String(),
+        previousValue: previous == null
+            ? null
+            : 'Expected: ${previous.expectedClosing}, '
+                'Actual: ${previous.actualClosing}, '
+                'Diff: ${previous.difference}, Notes: ${previous.notes ?? ''}',
+        newValue: 'Expected: $expected, Actual: $actual, Diff: $diff',
+      );
+    });
   }
 
   Future<void> addCashEntry(

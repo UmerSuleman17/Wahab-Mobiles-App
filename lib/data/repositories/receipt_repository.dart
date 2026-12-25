@@ -11,6 +11,10 @@ class ReceiptRepository {
         ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
       .get();
 
+  Stream<List<Receipt>> watchAll() => (_db.select(_db.receipts)
+        ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+      .watch();
+
   Future<Receipt> getById(String id) async {
     final receipt = await (_db.select(_db.receipts)
           ..where((t) => t.id.equals(id)))
@@ -25,10 +29,10 @@ class ReceiptRepository {
       (_db.select(_db.receipts)..where((t) => t.receiptNumber.equals(number)))
           .getSingleOrNull();
 
-  Future<Receipt?> getByTransaction(String transactionId) => (_db
-          .select(_db.receipts)
-        ..where((t) => t.transactionId.equals(transactionId)))
-      .getSingleOrNull();
+  Future<Receipt?> getByTransaction(String transactionId) =>
+      (_db.select(_db.receipts)
+            ..where((t) => t.transactionId.equals(transactionId)))
+          .getSingleOrNull();
 
   Future<int> create(ReceiptsCompanion receipt) =>
       _db.into(_db.receipts).insert(receipt);

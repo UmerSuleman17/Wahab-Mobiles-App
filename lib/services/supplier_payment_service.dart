@@ -4,6 +4,8 @@ import 'package:wm_app/core/database/app_database.dart';
 import 'package:wm_app/core/database/ledger.dart';
 import 'package:wm_app/core/errors/app_exception.dart';
 import 'package:wm_app/core/utils/id_generator.dart';
+import 'package:wm_app/services/transaction_input_validator.dart';
+import 'package:wm_app/services/bank_account_payment_validator.dart';
 
 class SupplierPaymentService {
   SupplierPaymentService(this._db);
@@ -17,41 +19,63 @@ class SupplierPaymentService {
     PaymentMethod method, {
     String? reference,
     String? notes,
+    String? bankAccountId,
   }) async {
-    if (amount <= 0) {
-      throw const InvalidAmountException('Payment amount must be greater than zero');
-    }
+    TransactionInputValidator.requiredId(supplierId, 'Supplier');
+    final normalizedAmount =
+        TransactionInputValidator.positiveAmount(amount, 'Payment amount');
 
     return _db.transaction(() async {
+      await validateBankAccountForPayment(
+        database: _db,
+        method: method,
+        amount: normalizedAmount,
+        bankAccountId: bankAccountId,
+      );
+      final supplier = await (_db.select(_db.suppliers)
+            ..where((row) => row.id.equals(supplierId)))
+          .getSingleOrNull();
+      if (supplier == null) {
+        throw RecordNotFoundException('Supplier', supplierId);
+      }
+      final balance = await getSupplierBalance(supplierId);
+      final outstanding = balance > 0 ? balance : 0.0;
+      if (normalizedAmount > outstanding) {
+        throw OverpaymentException(
+          outstanding: outstanding,
+          payment: normalizedAmount,
+        );
+      }
+
       final now = DateTime.now();
       final paymentId = IdGenerator.generate();
 
-      // 1. Create Receipt
-      final receipt = await _ledger.createReceipt(
-        type: ReceiptType.supplierPayment,
-        transactionId: paymentId,
-        total: amount,
-        at: now,
-      );
-
-      // 2. Create Supplier Payment Record
+      // Create the transaction first so the receipt reference is valid.
       await _db.into(_db.supplierPayments).insert(
             SupplierPaymentsCompanion.insert(
               id: paymentId,
               supplierId: supplierId,
-              amount: amount,
+              amount: normalizedAmount,
               paymentMethod: method.index,
+              bankAccountId: Value(bankAccountId),
               reference: Value(reference),
               notes: Value(notes),
               createdAt: now,
             ),
           );
 
+      final receipt = await _ledger.createReceipt(
+        type: ReceiptType.supplierPayment,
+        transactionId: paymentId,
+        total: normalizedAmount,
+        at: now,
+      );
+
       // 3. Record Cash Outflow if Cash
       if (method == PaymentMethod.cash) {
         await _ledger.addCash(
           type: CashEntryType.supplierPayment,
-          signedAmount: -amount,
+          signedAmount: -normalizedAmount,
           description: 'Supplier payment #${receipt.receiptNumber}',
           referenceId: paymentId,
           at: now,
@@ -63,7 +87,7 @@ class SupplierPaymentService {
         action: AuditAction.create,
         entityType: AuditEntityType.supplierPayment,
         entityId: paymentId,
-        newValue: 'Amount: $amount, Supplier: $supplierId',
+        newValue: 'Amount: $normalizedAmount, Supplier: $supplierId',
       );
 
       return paymentId;

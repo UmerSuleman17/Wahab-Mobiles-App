@@ -1,4 +1,19 @@
-/// Enums used across the application for type-safe database columns and business logic.
+// Enums used across the application for type-safe database columns and business logic.
+
+/// Product categories stored as stable values in the local database.
+enum ProductType {
+  general('general', 'General Product'),
+  mobilePhone('mobile_phone', 'Mobile Phone');
+
+  const ProductType(this.storageValue, this.label);
+
+  final String storageValue;
+  final String label;
+
+  static ProductType fromStorage(String value) =>
+      ProductType.values.firstWhere((type) => type.storageValue == value,
+          orElse: () => ProductType.general);
+}
 
 /// Type of stock transaction
 enum StockTransactionType {
@@ -28,9 +43,14 @@ enum AdjustmentReason {
 
 /// Payment method
 enum PaymentMethod {
-  cash,
-  bank,
-  other,
+  cash('Cash'),
+  bank('Bank Transfer'),
+  other('Other'),
+  creditCard('Credit Card');
+
+  const PaymentMethod(this.label);
+
+  final String label;
 }
 
 /// Payment status for purchases and credit sales

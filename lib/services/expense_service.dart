@@ -4,6 +4,8 @@ import 'package:wm_app/core/database/app_database.dart';
 import 'package:wm_app/core/database/ledger.dart';
 import 'package:wm_app/core/errors/app_exception.dart';
 import 'package:wm_app/core/utils/id_generator.dart';
+import 'package:wm_app/services/transaction_input_validator.dart';
+import 'package:wm_app/services/bank_account_payment_validator.dart';
 
 class ExpenseService {
   ExpenseService(this._db);
@@ -17,12 +19,22 @@ class ExpenseService {
     String description,
     PaymentMethod method, {
     String? reference,
+    String? bankAccountId,
   }) async {
-    if (amount <= 0) {
-      throw const InvalidAmountException('Expense amount must be greater than zero');
+    final normalizedAmount =
+        TransactionInputValidator.positiveAmount(amount, 'Expense amount');
+    final normalizedDescription = description.trim();
+    if (normalizedDescription.isEmpty) {
+      throw const ValidationException('Expense purpose is required');
     }
 
     return _db.transaction(() async {
+      await validateBankAccountForPayment(
+        database: _db,
+        method: method,
+        amount: normalizedAmount,
+        bankAccountId: bankAccountId,
+      );
       final now = DateTime.now();
       final expenseId = IdGenerator.generate();
 
@@ -31,9 +43,10 @@ class ExpenseService {
             ExpensesCompanion.insert(
               id: expenseId,
               category: category.index,
-              amount: amount,
-              description: description,
+              amount: normalizedAmount,
+              description: normalizedDescription,
               paymentMethod: method.index,
+              bankAccountId: Value(bankAccountId),
               reference: Value(reference),
               createdAt: now,
             ),
@@ -43,8 +56,8 @@ class ExpenseService {
       if (method == PaymentMethod.cash) {
         await _ledger.addCash(
           type: CashEntryType.expense,
-          signedAmount: -amount,
-          description: 'Expense: $description',
+          signedAmount: -normalizedAmount,
+          description: 'Expense: $normalizedDescription',
           referenceId: expenseId,
           at: now,
         );
@@ -55,7 +68,7 @@ class ExpenseService {
         action: AuditAction.create,
         entityType: AuditEntityType.expense,
         entityId: expenseId,
-        newValue: 'Amount: $amount, Category: ${category.name}',
+        newValue: 'Amount: $normalizedAmount, Category: ${category.name}',
       );
 
       return expenseId;

@@ -38,14 +38,6 @@ class ExpenseRepository {
   Future<int> create(ExpensesCompanion expense) =>
       _db.into(_db.expenses).insert(expense);
 
-  Future<void> voidExpense(String id) async {
-    await (_db.update(_db.expenses)..where((t) => t.id.equals(id))).write(
-      const ExpensesCompanion(
-        isVoided: Value(true),
-      ),
-    );
-  }
-
   Future<double> getTodayTotal() async {
     final now = DateTime.now();
     final start = DateTime(now.year, now.month, now.day);
@@ -57,7 +49,8 @@ class ExpenseRepository {
       ..where(_db.expenses.createdAt.isBetweenValues(start, end) &
           _db.expenses.isVoided.equals(false));
 
-    final result = await query.map((row) => row.read(sumExpr)).getSingleOrNull();
+    final result =
+        await query.map((row) => row.read(sumExpr)).getSingleOrNull();
     return result ?? 0.0;
   }
 
@@ -68,7 +61,8 @@ class ExpenseRepository {
       ..where(_db.expenses.createdAt.isBetweenValues(start, end) &
           _db.expenses.isVoided.equals(false));
 
-    final result = await query.map((row) => row.read(sumExpr)).getSingleOrNull();
+    final result =
+        await query.map((row) => row.read(sumExpr)).getSingleOrNull();
     return result ?? 0.0;
   }
 }

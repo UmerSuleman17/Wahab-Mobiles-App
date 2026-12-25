@@ -11,10 +11,16 @@ import 'package:wm_app/features/splash/presentation/splash_screen.dart';
 void main() {
   testWidgets('storage initialization failure shows retry instead of setup',
       (tester) async {
+    final business = _FailingBusinessRepository();
     final router = GoRouter(
       initialLocation: '/',
       routes: [
-        GoRoute(path: '/', builder: (_, __) => const SplashScreen()),
+        GoRoute(
+          path: '/',
+          builder: (_, __) => const SplashScreen(
+            minimumDisplayDuration: Duration.zero,
+          ),
+        ),
         GoRoute(
           path: '/setup',
           builder: (_, __) => const Scaffold(body: Text('Setup destination')),
@@ -26,39 +32,48 @@ void main() {
       ],
     );
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          businessRepositoryProvider.overrideWithValue(
-            _FailingBusinessRepository(),
-          ),
-          authRepositoryProvider.overrideWithValue(_UnusedAuthRepository()),
-        ],
-        child: MaterialApp.router(routerConfig: router),
-      ),
-    );
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pump();
+    try {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            businessRepositoryProvider.overrideWithValue(business),
+            authRepositoryProvider.overrideWithValue(_UnusedAuthRepository()),
+          ],
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Local business storage is unavailable'), findsOneWidget);
-    expect(find.text('Setup destination'), findsNothing);
-    expect(find.text('Retry'), findsOneWidget);
+      expect(
+          find.text('Local business storage is unavailable'), findsOneWidget);
+      expect(find.text('Setup destination'), findsNothing);
+      expect(find.text('Retry'), findsOneWidget);
 
-    await tester.tap(find.text('Retry'));
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pump();
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Local business storage is unavailable'), findsOneWidget);
-    expect(find.text('Setup destination'), findsNothing);
+      expect(
+          find.text('Local business storage is unavailable'), findsOneWidget);
+      expect(find.text('Setup destination'), findsNothing);
+      expect(business.calls, 2);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      router.dispose();
+    }
   });
 }
 
 class _FailingBusinessRepository extends BusinessRepository {
   _FailingBusinessRepository() : super(_UnusedDatabase());
 
+  int calls = 0;
+
   @override
-  Future<bool> isSetupComplete() =>
-      Future<bool>.error(StateError('local storage unavailable'));
+  Future<bool> isSetupComplete() {
+    calls++;
+    return Future<bool>.error(StateError('local storage unavailable'));
+  }
 }
 
 class _UnusedAuthRepository extends AuthRepository {

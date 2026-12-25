@@ -1,0 +1,37 @@
+INFO|LINT|DANGLING_LIBRARY_DOC_COMMENTS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\core\\constants\\enums.dart|1|1|88|Dangling library doc comment.
+INFO|LINT|DANGLING_LIBRARY_DOC_COMMENTS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\core\\errors\\app_exception.dart|1|1|122|Dangling library doc comment.
+INFO|LINT|DANGLING_LIBRARY_DOC_COMMENTS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\core\\errors\\failure.dart|1|1|165|Dangling library doc comment.
+INFO|LINT|AVOID_WEB_LIBRARIES_IN_FLUTTER|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\core\\providers\\backup_file_adapter_web.dart|1|1|27|Don't use web-only libraries outside Flutter web plugin packages.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\data\\repositories\\business_repository.dart|53|30|12|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_FINAL_FIELDS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\cash\\presentation\\cash_close_screen.dart|13|10|25|The private field _expectedAmount could be 'final'.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\cash\\presentation\\daily_cash_screen.dart|54|24|279|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\customers\\presentation\\customer_detail_screen.dart|57|48|178|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\customers\\presentation\\customer_detail_screen.dart|69|48|260|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\expenses\\presentation\\expense_list_screen.dart|28|24|454|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\receipts\\presentation\\receipt_detail_screen.dart|38|17|243|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_LITERALS_TO_CREATE_IMMUTABLES|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\receipts\\presentation\\receipt_detail_screen.dart|40|29|122|Use 'const' literals as arguments to constructors of '@immutable' classes.
+INFO|LINT|PREFER_INTERPOLATION_TO_COMPOSE_STRINGS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\reports\\presentation\\report_detail_screen.dart|10|20|36|Use interpolation to compose strings and values.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\reports\\presentation\\report_detail_screen.dart|33|11|683|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\reports\\presentation\\report_detail_screen.dart|35|20|593|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_LITERALS_TO_CREATE_IMMUTABLES|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\reports\\presentation\\report_detail_screen.dart|36|25|549|Use 'const' literals as arguments to constructors of '@immutable' classes.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\reports\\presentation\\report_detail_screen.dart|37|17|514|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\reports\\presentation\\report_detail_screen.dart|38|26|460|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\reports\\presentation\\report_detail_screen.dart|39|28|406|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\reports\\presentation\\report_detail_screen.dart|41|30|286|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\reports\\presentation\\report_detail_screen.dart|67|21|28|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\reports\\presentation\\report_detail_screen.dart|67|30|18|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\sales\\presentation\\create_sale_screen.dart|30|29|24|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\setup\\presentation\\setup_wizard_screen.dart|110|27|388|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\setup\\presentation\\setup_wizard_screen.dart|111|16|356|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_LITERALS_TO_CREATE_IMMUTABLES|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\setup\\presentation\\setup_wizard_screen.dart|113|21|262|Use 'const' literals as arguments to constructors of '@immutable' classes.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\setup\\presentation\\setup_wizard_screen.dart|199|27|363|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\setup\\presentation\\setup_wizard_screen.dart|200|16|331|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\splash\\presentation\\splash_screen.dart|96|30|29|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\splash\\presentation\\splash_screen.dart|97|24|828|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_LITERALS_TO_CREATE_IMMUTABLES|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\splash\\presentation\\splash_screen.dart|98|29|773|Use 'const' literals as arguments to constructors of '@immutable' classes.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\splash\\presentation\\splash_screen.dart|99|21|307|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\splash\\presentation\\splash_screen.dart|102|30|135|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\splash\\presentation\\splash_screen.dart|107|21|19|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\splash\\presentation\\splash_screen.dart|108|21|360|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\splash\\presentation\\splash_screen.dart|113|30|32|Use 'const' with the constructor to improve performance.
+INFO|LINT|PREFER_CONST_CONSTRUCTORS|C:\\Users\\DEEL\\Desktop\\WM_APP\\lib\\features\\suppliers\\presentation\\supplier_detail_screen.dart|52|48|173|Use 'const' with the constructor to improve performance.

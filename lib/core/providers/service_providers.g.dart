@@ -6,7 +6,7 @@ part of 'service_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$authServiceHash() => r'1a21910bc3a447ffb896b1a4f8413652b2cdf392';
+String _$authServiceHash() => r'ba3af0fcde1ac336705ea11538f6928dde6e2e1c';
 
 /// See also [authService].
 @ProviderFor(authService)
@@ -39,6 +39,23 @@ final inventoryServiceProvider = Provider<InventoryService>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef InventoryServiceRef = ProviderRef<InventoryService>;
+String _$productServiceHash() => r'b7c0624f86c8a11afde79c7bac0db735ab70e7ce';
+
+/// See also [productService].
+@ProviderFor(productService)
+final productServiceProvider = Provider<ProductService>.internal(
+  productService,
+  name: r'productServiceProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$productServiceHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef ProductServiceRef = ProviderRef<ProductService>;
 String _$saleServiceHash() => r'e28a68218920df2080c4b4867b0a5473e28f7932';
 
 /// See also [saleService].
